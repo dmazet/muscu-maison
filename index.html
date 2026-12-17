@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Muscu maison</title>
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#e8ebf0">
 <link rel="icon" href="icon-192.png">
 <meta name="claude:search" content="Application de suivi de musculation à la maison, haut du corps, trois séances par semaine. On y ouvre la séance du jour, choisit une variante par exercice, note la charge, les répétitions de chaque série et la gêne au coude, avec un minuteur de repos. Chaque exercice a une illustration du mouvement, position de départ en ombre et muscles travaillés en rouge. Un historique et des conseils de double progression indiquent quand monter la charge. Ressemble à un carnet d'entraînement ou une appli de gym.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -163,6 +163,53 @@ footer{background:#272727;color:#b3b3b3;font-size:12px;padding:28px 16px calc(28
 footer div{max-width:760px;margin:0 auto}
 body{padding-bottom:0}
 main{padding-bottom:110px}
+
+/* Style néomorphique : gris clair, reliefs doux, accents orange */
+:root{--bg:#e8ebf0;--ink:#3c4048;--mute:#8a909a;--line:#d5d9e0;--card:#e8ebf0;--acc:#f5a300;--acc2:#f08c00;--tier:#e08600;--head:#e8ebf0;--ok:#f5a300;--sh1:#c5cad3;--sh2:#ffffff;color-scheme:light}
+:root[data-theme=dark]{--bg:#2a2d33;--ink:#e6e8ec;--mute:#9aa0aa;--line:#3a3e45;--card:#2a2d33;--head:#2a2d33;--sh1:#1d1f23;--sh2:#373b43;color-scheme:dark}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#2a2d33;--ink:#e6e8ec;--mute:#9aa0aa;--line:#3a3e45;--card:#2a2d33;--head:#2a2d33;--sh1:#1d1f23;--sh2:#373b43;color-scheme:dark}}
+body{background:var(--bg);letter-spacing:0}
+h1,h2,h3{letter-spacing:-.01em;font-weight:600}
+header{background:var(--bg);border-bottom:0}
+nav{gap:10px;padding-bottom:14px}
+nav button{border:0;border-radius:14px;color:var(--mute);background:var(--bg);box-shadow:4px 4px 9px var(--sh1),-4px -4px 9px var(--sh2)}
+nav button[aria-selected=true]{color:var(--acc2);box-shadow:inset 3px 3px 7px var(--sh1),inset -3px -3px 7px var(--sh2)}
+.pick button,.ex,.banner,.pic,.picw .pic,.step,.set,textarea,.prog select,#modal div,.hist{border:0!important;background:var(--bg);border-radius:18px;box-shadow:6px 6px 14px var(--sh1),-6px -6px 14px var(--sh2)}
+.ex{padding:20px;margin-bottom:22px}
+.ex.done{box-shadow:6px 6px 14px var(--sh1),-6px -6px 14px var(--sh2),inset 0 0 0 2px var(--acc)}
+.pic{box-shadow:inset 3px 3px 8px var(--sh1),inset -3px -3px 8px var(--sh2)}
+.pic:has(img){background:#fff;box-shadow:inset 3px 3px 8px var(--sh1),inset -3px -3px 8px var(--sh2)}
+.pick button span{color:var(--mute)}
+.pick button[aria-pressed=true]{box-shadow:inset 4px 4px 9px var(--sh1),inset -4px -4px 9px var(--sh2);color:var(--acc2)}
+.pick button[aria-pressed=true] span{color:var(--acc2)}
+.banner.deload{border-left:0!important;color:var(--tier)}
+.sess-h small{color:var(--acc2)}
+.chips button,.pain button,.ghost,.phb,.step button,#inst{border:0!important;background:var(--bg);color:var(--ink);border-radius:9999px;box-shadow:3px 3px 7px var(--sh1),-3px -3px 7px var(--sh2)}
+.chips button[aria-pressed=true],.pain button[aria-pressed=true]{color:#fff!important;background:linear-gradient(135deg,#ffc233,#f08c00)!important;box-shadow:inset 2px 2px 5px rgba(0,0,0,.15)!important}
+.pain button.hi[aria-pressed=true]{background:linear-gradient(135deg,#ff8a5c,#e0482b)!important}
+.tip{background:var(--bg);border:0;border-radius:14px;box-shadow:inset 3px 3px 7px var(--sh1),inset -3px -3px 7px var(--sh2)}
+.tip.up b{color:var(--acc2)}
+.step{border-radius:9999px;overflow:visible;gap:6px;padding:4px}
+.step button{width:40px;height:40px}
+.step input,.set input{background:transparent}
+.set{border-radius:16px}
+.set button{border:0;border-top:0;background:transparent;color:var(--mute)}
+.set.ok{box-shadow:inset 3px 3px 7px var(--sh1),inset -3px -3px 7px var(--sh2)}
+.set.ok button{background:linear-gradient(135deg,#ffc233,#f08c00);color:#fff;border-radius:0 0 16px 16px}
+.big,#sub .retry{background:linear-gradient(135deg,#ffc233,#f08c00);color:#fff;border-radius:9999px;box-shadow:5px 5px 12px var(--sh1),-5px -5px 12px var(--sh2)}
+textarea{border-radius:14px;box-shadow:inset 3px 3px 7px var(--sh1),inset -3px -3px 7px var(--sh2)!important}
+.prog select{box-shadow:inset 3px 3px 7px var(--sh1),inset -3px -3px 7px var(--sh2)!important}
+.hist{padding:14px 18px;margin-bottom:16px}
+.bars div{background:linear-gradient(180deg,#ffc233,#f08c00);border-radius:6px 6px 0 0}
+#timer{background:var(--bg);color:var(--ink);box-shadow:0 -6px 16px var(--sh1)}
+#timer .t{color:var(--ink)}
+#timer.end .t{color:var(--acc2)}
+#timer .bar{background:var(--bg);box-shadow:inset 2px 2px 5px var(--sh1),inset -2px -2px 5px var(--sh2);height:10px}
+#timer .bar i{background:linear-gradient(90deg,#ffc233,#f08c00)}
+#timer button{background:var(--bg);color:var(--ink);box-shadow:3px 3px 7px var(--sh1),-3px -3px 7px var(--sh2)}
+footer{background:var(--bg);color:var(--mute)}
+.toast{background:linear-gradient(135deg,#ffc233,#f08c00)}
+.gr{stroke:var(--line)}
 </style>
 </head>
 <body>
