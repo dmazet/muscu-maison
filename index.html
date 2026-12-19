@@ -698,7 +698,7 @@ function vPlan(){
   <h2>Sauvegarde</h2>
   <p class="muted">Tes données restent sur ce téléphone, sans connexion. Exporte une sauvegarde de temps en temps.</p>
   <div class="row"><button class="ghost" id="exp">Exporter mes données</button><button class="ghost" id="imp">Importer une sauvegarde</button></div>
-  <input type="file" id="impf" accept=".json,application/json" style="position:fixed;left:-9999px;opacity:0" tabindex="-1" aria-hidden="true"></div>`;
+  <input type="file" id="impf" accept=".txt,.json,text/plain,application/json" style="position:fixed;left:-9999px;opacity:0" tabindex="-1" aria-hidden="true"></div>`;
   return h;
 }
 function render(){
@@ -768,11 +768,17 @@ async function shrink(file){
   }finally{URL.revokeObjectURL(url)}
 }
 function exportData(){
-  const data={app:'muscu-maison',version:1,date:today(),sessions:S.sessions,settings:S.settings,photos:PH};
-  const blob=new Blob([JSON.stringify(data)],{type:'application/json'});
-  const f=new File([blob],'muscu-sauvegarde-'+today()+'.json',{type:'application/json'});
-  if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],title:'Sauvegarde muscu'}).catch(()=>{});return}
-  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=f.name;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);
+  const txt=JSON.stringify({app:'muscu-maison',version:1,date:today(),sessions:S.sessions,settings:S.settings,photos:PH});
+  const name='muscu-sauvegarde-'+today()+'.txt';
+  const dl=()=>{try{const b=new Blob([txt],{type:'application/octet-stream'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);toast('Sauvegarde téléchargée (dossier Téléchargements)')}catch(e){toast('Export impossible : '+e.message)}};
+  try{
+    const f=new File([txt],name,{type:'text/plain'});
+    if(navigator.canShare&&navigator.canShare({files:[f]})){
+      navigator.share({files:[f],title:'Sauvegarde muscu'}).then(()=>toast('Sauvegarde envoyée')).catch(e=>{if(e&&e.name==='AbortError')return;dl()});
+      return;
+    }
+  }catch(e){}
+  dl();
 }
 async function importData(file){
   try{
