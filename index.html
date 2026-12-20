@@ -298,8 +298,9 @@ function body(o,p,col,ghost,zones){
   if(zones.includes('fore'))a+=cap(lerp(o.el,o.wr,.15),lerp(o.el,o.wr,.7),3,2.4,M);
   return parts(1)+arm(1)+parts(0)+`<g opacity=".82">${z}</g>`+a;
 }
-const ZONES={bp:'chest arm',ip:'chest delt arm',fp:'chest arm',pu:'chest arm',pub:'chest delt arm',pike:'delt arm',row:'back arm',rowf:'back arm',fly:'traps delt',ren:'back arm abs',seat:'back arm',pull:'back arm',hkr:'abs',ohp:'delt arm',arn:'delt arm',crunch:'abs',dbug:'abs',plank:'abs',taps:'abs delt',po:'back chest',sapd:'back arm',fpull:'traps delt',urow:'traps delt',shrug:'traps',curl:'arm fore',dp:'chest arm',dfly:'chest delt',sohp:'delt arm',icurl:'arm fore',spider:'arm fore',curlb:'arm fore'};
+const ZONES={bp:'chest arm',ip:'chest delt arm',fp:'chest arm',pu:'chest arm',pub:'chest delt arm',pike:'delt arm',row:'back arm',rowf:'back arm',fly:'traps delt',ren:'back arm abs',seat:'back arm',pull:'back arm',hkr:'abs',ohp:'delt arm',arn:'delt arm',crunch:'abs',dbug:'abs',plank:'abs',taps:'abs delt',po:'back chest',sapd:'back arm',fpull:'traps delt',urow:'traps delt',shrug:'traps',curl:'arm fore',dp:'chest arm',dfly:'chest delt',sohp:'delt arm',icurl:'arm fore',spider:'arm fore',dflag:'abs',wheel:'abs delt',lcirc:'abs',curlb:'arm fore'};
 const KB='<path class="eq" d="M-4 1 Q0 -5 4 1"/><circle class="eqf" cx="0" cy="7" r="6"/>';
+const WH='<circle class="eqf" cx="0" cy="3" r="7"/><circle class="bgf" cx="0" cy="3" r="2.2"/>';
 const DB='<circle class="eqf" cx="0" cy="0" r="5.5"/><circle class="bgf" cx="0" cy="0" r="1.6"/>';
 const PROPS={
   bench:(x1,x2,y)=>`<rect class="eqf" x="${x1}" y="${y}" width="${x2-x1}" height="5" rx="2"/><path class="eq" d="M${x1+8} ${y+5}V90M${x2-8} ${y+5}V90"/>`,
@@ -341,13 +342,16 @@ const T={
   dfly:{p:`<path class="eq" stroke-width="5" d="M38 58L104 74"/><path class="eq" d="M46 60V90M96 72V90"/>`,A:{hip:[52,52],t:14,sup:1,ft:-1,hd:-6,leg:{to:[30,66],b:1},arm:{fk:[-80,-70]}},B:{hip:[52,52],t:14,sup:1,ft:-1,hd:-6,leg:{to:[30,66],b:1},arm:{fk:[-10,-30]}},w:'arm'},
   sohp:{A:{...stand(),arm:{to:[78,26],b:-1}},B:{...stand(),arm:{to:[73,1],b:-1}},w:'arm'},
   icurl:{p:PROPS.incl(),A:{hip:[55,61],t:-31,sup:1,ft:-1,leg:{to:[36,89],b:1},arm:{fk:[95,90]}},B:{hip:[55,61],t:-31,sup:1,ft:-1,leg:{to:[36,89],b:1},arm:{fk:[95,-75]}},w:'arm'},
+  dflag:{p:PROPS.bench(40,130,62),A:{hip:[78,28],t:40,sup:1,ft:1,hd:-10,leg:{fk:[-140,-140]},arm:{fk:[-20,10]}},B:{hip:[72,44],t:16,sup:1,ft:1,hd:-10,leg:{fk:[-164,-164]},arm:{fk:[-20,10]}},w:'core'},
+  wheel:{A:{hip:[46,64],t:-55,leg:{fk:[90,180]},arm:{fk:[75,80]}},B:{hip:[52,72],t:-12,leg:{fk:[70,180]},arm:{fk:[-8,-4]}},w:'core'},
+  lcirc:{A:{hip:[86,84],t:180,sup:1,ft:1,hd:6,leg:{fk:[-70,-70]},arm:{fk:[178,178]}},B:{hip:[86,84],t:180,sup:1,ft:1,hd:6,leg:{fk:[-35,-35]},arm:{fk:[178,178]}},w:'core'},
   curlb:{band:[66,89],A:{...stand(),arm:{to:[73,48],b:-1}},B:{...stand(),arm:{to:[80,17],b:1}},w:'arm'}
 };
 function svg(key,eq){
   const g=T[key];if(!g)return'';
   const A=solve(g.A),B=solve(g.B);
   const col={skin:'#e9b48e',skin2:'#d49b75',line:'#6b4330',shorts:'#2f3a4a',shoe:'#1d1f22',hair:'#3b2a1f',mus:'#d7263d'};
-  const eqd=(o,ghost)=>{if(!eq)return'';const it=eq==='kb'?KB:DB;return`<g transform="translate(${pt(o.wr)})"${ghost?' opacity=".22"':''}>${it}</g>`};
+  const eqd=(o,ghost)=>{if(!eq)return'';const it=eq==='kb'?KB:eq==='wh'?WH:DB;return`<g transform="translate(${pt(o.wr)})"${ghost?' opacity=".22"':''}>${it}</g>`};
   const band=o=>g.band?`<line class="band" x1="${g.band[0]}" y1="${g.band[1]}" x2="${f(o.wr[0])}" y2="${f(o.wr[1])}"/>`:'';
   let h=`<svg viewBox="0 -10 160 108" class="fig" role="img" aria-hidden="true">`;
   if(!g.ng)h+='<path class="gr" d="M0 90H160"/>';
@@ -381,10 +385,10 @@ C:{name:'Séance C',kind:'Mixte',day:5,rest:105,ex:[
  {id:'n17',im:[['curlb'],['icurl','db']],v:['Curl élastique','Curl incliné haltères'],s:3,lo:12,hi:15,u:'',t:'bw'}]},
 D:{name:'Séance D',kind:'Abdos',day:6,rest:60,ex:[
  {id:'d1',im:[['crunch']],v:['Crunchs sur banc'],s:3,lo:15,hi:20,u:'',t:'bw'},
- {id:'d2',im:[['hkr']],v:['Relevés de genoux suspendu'],s:3,lo:10,hi:15,u:'',t:'bw'},
+ {id:'d6',im:[['dflag'],['dflag']],v:['Dragon flag','Dragon flag négatif (descente lente)'],s:3,lo:4,hi:8,u:'',t:'bw'},
  {id:'d3',im:[['plank']],v:['Gainage planche'],s:3,lo:40,hi:60,u:'',t:'time'},
- {id:'d4',im:[['dbug']],v:['Dead bug'],s:3,lo:10,hi:12,u:'',t:'bw',per:'par côté'},
- {id:'d5',im:[['fpull']],v:['Face pull élastique 10 kg'],s:3,lo:15,hi:20,u:'',t:'bw'}]}
+ {id:'d7',im:[['wheel','wh'],['wheel','wh']],v:['Roulette à abdominaux (à genoux)','Roulette à abdominaux (debout)'],s:3,lo:8,hi:12,u:'',t:'bw'},
+ {id:'d8',im:[['lcirc']],v:['Cercles jambes tendues'],s:3,lo:8,hi:12,u:'',t:'bw',per:'par sens'}]}
 };
 /* programme du 17/12 : sert seulement à afficher l'historique */
 const MIDP={
@@ -436,6 +440,7 @@ C:{name:'Séance C',kind:'Mixte',day:5,rest:105,ex:[
 };
 const OLDEX={};for(const k in OLDP)for(const e of OLDP[k].ex)OLDEX[e.id]={...e,sid:k};
 for(const k in MIDP)for(const e of MIDP[k].ex)if(!OLDEX[e.id])OLDEX[e.id]={...e,sid:k};
+for(const e of [{id:'d2',v:['Relevés de genoux suspendu']},{id:'d4',v:['Dead bug']},{id:'d5',v:['Face pull élastique 10 kg']}])OLDEX[e.id]={...e,sid:'D'};
 const ALIAS={'Développé couché haltères':'Développé couché haltères (pause 2 s)','Développé incliné haltères':'Développé incliné haltères (descente 3 s)'};
 const EX={};for(const k in P)for(const e of P[k].ex)EX[e.id]={...e,sid:k};
 const BASE={};for(const k in P)BASE[k]=P[k].ex.slice();
