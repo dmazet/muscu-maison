@@ -30,7 +30,7 @@ nav{display:flex;gap:4px;margin-top:16px}
 nav button{flex:1;background:none;border:0;border-bottom:4px solid transparent;color:#b9bdc2;padding:12px 4px;font-weight:600;min-height:48px}
 nav button[aria-selected=true]{color:#fff;border-color:var(--acc)}
 main{padding:16px}
-.pick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:14px}
+.pick{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-bottom:14px}
 .pick button{border:2px solid var(--line);background:var(--bg);border-radius:12px;padding:10px 6px;text-align:center;min-height:64px}
 .pick button b{display:block;font-family:"Open Sans";font-size:24px;line-height:1}
 .pick button span{font-size:13px;color:var(--mute)}
@@ -225,6 +225,7 @@ footer{background:var(--bg);color:var(--mute)}
 .phb[data-unphoto]::after{content:'×'}
 .ex{padding:14px}.ex h3{font-size:18px}.ex .meta{margin-bottom:0}.tip{margin-top:12px;font-size:13px}
 @media(min-width:560px){.picw,.pic,.picw .pic{width:120px!important}.phb[data-unphoto]{left:-120px}}
+.pick{gap:6px}.pick button{padding:8px 2px}.pick button span{font-size:11px;line-height:1.3}
 </style>
 </head>
 <body>
@@ -310,7 +311,7 @@ function body(o,p,col,ghost,zones){
   if(zones.includes('fore'))a+=cap(lerp(o.el,o.wr,.15),lerp(o.el,o.wr,.7),3,2.4,M);
   return parts(1)+arm(1)+parts(0)+`<g opacity=".82">${z}</g>`+a;
 }
-const ZONES={bp:'chest arm',ip:'chest delt arm',fp:'chest arm',pu:'chest arm',pub:'chest delt arm',pike:'delt arm',row:'back arm',rowf:'back arm',fly:'traps delt',ren:'back arm abs',seat:'back arm',pull:'back arm',hkr:'abs',ohp:'delt arm',arn:'delt arm',crunch:'abs',dbug:'abs',plank:'abs',taps:'abs delt',po:'back chest',sapd:'back arm',fpull:'traps delt',urow:'traps delt',shrug:'traps',curl:'arm fore',dp:'chest arm',dfly:'chest delt',sohp:'delt arm',icurl:'arm fore',spider:'arm fore',dflag:'abs',wheel:'abs delt',lcirc:'abs',curlb:'arm fore'};
+const ZONES={bp:'chest arm',ip:'chest delt arm',fp:'chest arm',pu:'chest arm',pub:'chest delt arm',pike:'delt arm',row:'back arm',rowf:'back arm',fly:'traps delt',ren:'back arm abs',seat:'back arm',pull:'back arm',hkr:'abs',ohp:'delt arm',arn:'delt arm',crunch:'abs',dbug:'abs',plank:'abs',taps:'abs delt',po:'back chest',sapd:'back arm',fpull:'traps delt',urow:'traps delt',shrug:'traps',curl:'arm fore',dp:'chest arm',dfly:'chest delt',sohp:'delt arm',icurl:'arm fore',spider:'arm fore',swing:'back abs',kclean:'back arm',halo:'delt',tgu:'delt abs',dflag:'abs',wheel:'abs delt',lcirc:'abs',curlb:'arm fore'};
 const KB='<path class="eq" d="M-4 1 Q0 -5 4 1"/><circle class="eqf" cx="0" cy="7" r="6"/>';
 const WH='<circle class="eqf" cx="0" cy="3" r="7"/><circle class="bgf" cx="0" cy="3" r="2.2"/>';
 const DB='<circle class="eqf" cx="0" cy="0" r="5.5"/><circle class="bgf" cx="0" cy="0" r="1.6"/>';
@@ -357,6 +358,10 @@ const T={
   dflag:{p:PROPS.bench(40,130,62),A:{hip:[78,28],t:40,sup:1,ft:1,hd:-10,leg:{fk:[-140,-140]},arm:{fk:[-20,10]}},B:{hip:[72,44],t:16,sup:1,ft:1,hd:-10,leg:{fk:[-164,-164]},arm:{fk:[-20,10]}},w:'core'},
   wheel:{A:{hip:[46,64],t:-55,leg:{fk:[90,180]},arm:{fk:[75,80]}},B:{hip:[52,72],t:-12,leg:{fk:[70,180]},arm:{fk:[-8,-4]}},w:'core'},
   lcirc:{A:{hip:[86,84],t:180,sup:1,ft:1,hd:6,leg:{fk:[-70,-70]},arm:{fk:[178,178]}},B:{hip:[86,84],t:180,sup:1,ft:1,hd:6,leg:{fk:[-35,-35]},arm:{fk:[178,178]}},w:'core'},
+  swing:{A:{hip:[60,50],t:-38,leg:{to:[66,89],b:-1},arm:{fk:[100,100]}},B:{...stand(),arm:{fk:[0,0]}},w:'arm'},
+  kclean:{A:{...stand({hip:[64,52],t:-70}),arm:{fk:[96,96]}},B:{...stand(),arm:{to:[79,22],b:1}},w:'arm'},
+  halo:{A:{...stand(),arm:{to:[80,24],b:1}},B:{...stand(),arm:{fk:[-140,-40]}},w:'arm'},
+  tgu:{A:{hip:[62,84],t:180,sup:1,ft:1,hd:6,leg:{to:[96,89],b:-1},arm:{fk:[-90,-90]}},B:{hip:[66,80],t:-62,leg:{to:[100,89],b:-1},arm2:{to:[48,89],b:1},arm:{fk:[-88,-88]}},w:'arm'},
   curlb:{band:[66,89],A:{...stand(),arm:{to:[73,48],b:-1}},B:{...stand(),arm:{to:[80,17],b:1}},w:'arm'}
 };
 function svg(key,eq){
@@ -400,7 +405,13 @@ D:{name:'Séance D',kind:'Abdos',day:6,rest:60,ex:[
  {id:'d6',im:[['dflag'],['dflag']],v:['Dragon flag','Dragon flag négatif (descente lente)'],s:3,lo:4,hi:8,u:'',t:'bw'},
  {id:'d3',im:[['plank']],v:['Gainage planche'],s:3,lo:40,hi:60,u:'',t:'time'},
  {id:'d7',im:[['wheel','wh'],['wheel','wh']],v:['Roulette à abdominaux (à genoux)','Roulette à abdominaux (debout)'],s:3,lo:8,hi:12,u:'',t:'bw'},
- {id:'d8',im:[['lcirc']],v:['Cercles jambes tendues'],s:3,lo:8,hi:12,u:'',t:'bw',per:'par sens'}]}
+ {id:'d8',im:[['lcirc']],v:['Cercles jambes tendues'],s:3,lo:8,hi:12,u:'',t:'bw',per:'par sens'}]},
+K:{name:'Séance K',kind:'Kettlebell',day:5,when:'au choix',rest:90,ex:[
+ {id:'k1',im:[['swing','kb']],v:['Swing à deux mains'],s:3,lo:12,hi:15,u:'kg',t:'kb',start:16},
+ {id:'k2',im:[['kclean','kb']],v:['Épaulé (clean) 1 bras'],s:3,lo:6,hi:8,u:'kg',t:'kb',per:'par bras',start:12},
+ {id:'k3',im:[['sohp','kb']],v:['Développé militaire debout 1 bras'],s:3,lo:6,hi:8,u:'kg',t:'kb',per:'par bras',start:12},
+ {id:'k4',im:[['halo','kb']],v:['Halo'],s:3,lo:6,hi:8,u:'kg',t:'kb',per:'par sens',start:8},
+ {id:'k5',im:[['tgu','kb']],v:['Turkish get-up'],s:3,lo:2,hi:3,u:'kg',t:'kb',per:'par côté',start:8}]}
 };
 /* programme du 17/12 : sert seulement à afficher l'historique */
 const MIDP={
@@ -537,7 +548,7 @@ function suggestSid(){
   const d=new Date().getDay();
   if(d===1)return'A';if(d===3)return'B';if(d===5)return'C';if(d===6)return'D';
   const last=S.sessions[0];
-  if(last)return({A:'B',B:'C',C:'D',D:'A'}[last.sid]||'A');
+  if(last)return({A:'B',B:'C',C:'D',D:'A',K:'D'}[last.sid]||'A');
   return d===0||d===6||d===2?'A':'A';
 }
 function variantOf(id){const v=S.settings.vars[id]||0;return v<EX[id].v.length?v:0}
@@ -623,7 +634,7 @@ function vSeance(){
   const sid=d?d.sid:(sel||suggestSid());
   const w=weekInfo(today()),dow=new Date().getDay();
   const isDay=[1,3,5].includes(dow);
-  let h=`<div class="pick">${['A','B','C','D'].map(k=>`<button data-pick="${k}" aria-pressed="${k===sid}"><b>${k}</b><span>${P[k].kind}<br>${DAYS[P[k].day]}</span></button>`).join('')}</div>`;
+  let h=`<div class="pick">${['A','B','C','D','K'].map(k=>`<button data-pick="${k}" aria-pressed="${k===sid}"><b>${k}</b><span>${P[k].kind}<br>${P[k].when||DAYS[P[k].day]}</span></button>`).join('')}</div>`;
   if(w.deload)h+=`<div class="banner deload"><b>Semaine ${w.n} : décharge.</b> Mêmes exercices, moitié moins de séries. C'est le bon moment pour changer de variantes.</div>`;
   else if(S.settings.start)h+=`<div class="banner">Semaine ${w.n} · prochaine décharge en semaine ${Math.ceil(w.n/6)*6}.${isDay?'':' Pas de séance prévue aujourd\'hui, voici la suivante.'}</div>`;
   if(!d){
@@ -672,7 +683,7 @@ function vProg(){
   const cur=names.find(x=>x.n===pe)?pe:names[0].n;
   const pts=[];
   for(const s of [...S.sessions].reverse())for(const e of s.entries||[]){const x=EX[e.ex]||OLDEX[e.ex];if(x&&(x.v[e.vi??0]===cur||ALIAS[cur]===x.v[e.vi??0])){const reps=e.reps.reduce((a,b)=>a+(b||0),0);if(reps)pts.push({d:s.date,reps,load:+e.load||0,best:Math.max(...e.reps.map(r=>r||0)),pain:e.pain||0})}}
-  let h=`<div class="prog"><select id="pe" aria-label="Exercice">${['A','B','C','D'].map(k=>`<optgroup label="${P[k].name}">${names.filter(x=>x.k===k).map(x=>`<option${x.n===cur?' selected':''}>${esc(x.n)}</option>`).join('')}</optgroup>`).join('')}</select></div>`;
+  let h=`<div class="prog"><select id="pe" aria-label="Exercice">${['A','B','C','D','K'].map(k=>`<optgroup label="${P[k].name}">${names.filter(x=>x.k===k).map(x=>`<option${x.n===cur?' selected':''}>${esc(x.n)}</option>`).join('')}</optgroup>`).join('')}</select></div>`;
   if(!pts.length)return h+'<p class="empty">Pas encore de données pour cet exercice.</p>';
   const L=pts.slice(-16),hasLoad=L.some(p=>p.load);
   const vals=L.map(p=>hasLoad?p.load:p.reps),mx=Math.max(...vals,1);
@@ -689,7 +700,7 @@ function addForm(){
   const o=(a)=>a.map(([v,l])=>`<option value="${v}">${esc(l)}</option>`).join('');
   return`<h2>Ajouter un exercice</h2><form id="addex" class="addex">
   <label>Nom<input name="n" required maxlength="60" placeholder="Ex. : Curl concentré haltère"></label>
-  <label>Séance<select name="sid">${o([['A','Séance A · force'],['B','Séance B · volume'],['C','Séance C · mixte'],['D','Séance D · abdos, léger']])}</select></label>
+  <label>Séance<select name="sid">${o([['A','Séance A · force'],['B','Séance B · volume'],['C','Séance C · mixte'],['D','Séance D · abdos, léger'],['K','Séance K · kettlebell']])}</select></label>
   <label>Type<select name="t">${o(Object.entries(TYPES).map(([k,v])=>[k,v[2]]))}</select></label>
   <div class="row3"><label>Séries<input name="s" type="number" inputmode="numeric" min="1" max="8" value="3"></label>
   <label>Reps min<input name="lo" type="number" inputmode="numeric" min="1" max="300" value="10"></label>
@@ -700,7 +711,7 @@ function addForm(){
 }
 function vPlan(){
   let h='<div class="plan">';
-  for(const k in P){const p=P[k];h+=`<h2>${p.name} · ${p.kind} (${DAYS[p.day]})</h2><p class="muted">Repos ${fmtRest(p.rest)}</p><ul>${p.ex.map(e=>`<li><b>${esc(e.v[0])}</b> : ${e.s} × ${e.lo}-${e.hi} ${unitTxt(e)}${e.per?' '+e.per:''}${e.v.length>1?`<br><span class="alt">Variantes : ${e.v.slice(1).map(esc).join(', ')}</span>`:''}${e.id[0]==='u'?` <button class="phb" data-rmex="${esc(e.id)}">Retirer</button>`:''}</li>`).join('')}</ul>`}
+  for(const k in P){const p=P[k];h+=`<h2>${p.name} · ${p.kind} (${p.when||DAYS[p.day]})</h2><p class="muted">Repos ${fmtRest(p.rest)}</p><ul>${p.ex.map(e=>`<li><b>${esc(e.v[0])}</b> : ${e.s} × ${e.lo}-${e.hi} ${unitTxt(e)}${e.per?' '+e.per:''}${e.v.length>1?`<br><span class="alt">Variantes : ${e.v.slice(1).map(esc).join(', ')}</span>`:''}${e.id[0]==='u'?` <button class="phb" data-rmex="${esc(e.id)}">Retirer</button>`:''}</li>`).join('')}</ul>`}
   h+=addForm();
   h+=`<h2>Règles</h2><ul>
   <li><b>Double progression :</b> même charge, plus de reps à chaque séance. Haut de la fourchette sur toutes les séries, tu montes d'un palier et repars du bas.</li>
@@ -825,7 +836,7 @@ function records(entries){
 document.addEventListener('submit',ev=>{
   if(ev.target.id!=='addex')return;ev.preventDefault();
   const f=new FormData(ev.target),n=String(f.get('n')||'').trim().slice(0,60);if(!n)return;
-  const ty=TYPES[f.get('t')]||TYPES.bw,lo=Math.max(1,+f.get('lo')||1),hi=Math.max(lo,+f.get('hi')||lo),sid=['A','B','C','D'].includes(f.get('sid'))?f.get('sid'):'A';
+  const ty=TYPES[f.get('t')]||TYPES.bw,lo=Math.max(1,+f.get('lo')||1),hi=Math.max(lo,+f.get('hi')||lo),sid=['A','B','C','D','K'].includes(f.get('sid'))?f.get('sid'):'A';
   const im=String(f.get('im')||''),c={id:'u'+Date.now().toString(36),sid,v:[n],s:Math.min(8,Math.max(1,+f.get('s')||3)),lo,hi,u:ty[0],t:ty[1],start:ty[0]?(+f.get('st')||0):0,im:im?[[im,ty[1]==='kb'?'kb':(ty[1]==='fix'?'db':undefined)]]:[]};
   S.settings.custom=(S.settings.custom||[]).concat([c]);put('settings',S.settings);
   toast(n+' ajouté à la '+P[sid].name.toLowerCase());render();
