@@ -226,6 +226,10 @@ footer{background:var(--bg);color:var(--mute)}
 .ex{padding:14px}.ex h3{font-size:18px}.ex .meta{margin-bottom:0}.tip{margin-top:12px;font-size:13px}
 @media(min-width:560px){.picw,.pic,.picw .pic{width:120px!important}.phb[data-unphoto]{left:-120px}}
 .pick{gap:6px}.pick button{padding:8px 2px}.pick button span{font-size:11px;line-height:1.3}
+#viewer{position:fixed;inset:0;background:rgba(20,22,26,.82);display:none;align-items:center;justify-content:center;z-index:20;padding:16px}
+#viewer.on{display:flex}#viewer .vbox{background:#fff;border-radius:18px;padding:10px;max-width:560px;width:100%;text-align:center}
+#viewer img,#viewer svg{display:block;width:100%;max-height:70vh;object-fit:contain;border-radius:12px}#viewer p{margin:8px 0 2px;color:#3c4048;font-weight:600}
+.pic{cursor:zoom-in;position:relative}.gifb{position:absolute;left:4px;top:4px;background:linear-gradient(135deg,#ffc233,#f08c00);color:#fff;font-size:10px;font-weight:700;border-radius:6px;padding:1px 5px}
 </style>
 </head>
 <body>
@@ -249,6 +253,7 @@ footer{background:var(--bg);color:var(--mute)}
   <button id="tm">−15</button><button id="tp">+15</button><button id="tx" aria-label="Arrêter le minuteur">✕</button>
 </div>
 <input type="file" id="pf" accept="image/*" style="position:fixed;left:-9999px;opacity:0" tabindex="-1" aria-hidden="true">
+<div id="viewer" role="dialog" aria-label="Image de l'exercice"><div class="vbox"></div></div>
 <div id="modal"><div><p id="mq"></p><div class="acts"><button class="ghost" id="mn">Annuler</button><button class="big" style="width:auto" id="my">Confirmer</button></div></div></div>
 <script>
 /* Illustrations des mouvements : silhouettes animées, dessinées par code (vue de profil, tournée vers la droite). */
@@ -484,9 +489,9 @@ const fdate=s=>pd(s).toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',m
 const pic=(e,vi)=>{const m=(e.im||[])[vi],n=e.v[vi],ph=PH[n]||PH[ALIAS[n]];
   const inner=ph?`<img src="${esc(ph)}" alt="Ma photo : ${esc(n)}">`:(m?FIG.svg(m[0],m[1]):'');
   const btn=true?`<div class="phr"><button class="phb" data-photo="${esc(n)}">${ph?'Changer':'Ma photo'}</button>${ph?`<button class="phb" data-unphoto="${esc(n)}">Dessin</button>`:''}</div>`:'';
-  return`<div class="picw"><div class="pic">${inner}</div>${btn}</div>`};
+  const g=PHG[n]||PHG[ALIAS[n]];return`<div class="picw"><div class="pic" data-view="${esc(n)}" data-vi="${vi}" data-ex="${esc(e.id)}">${inner}${g?'<span class="gifb">GIF</span>':''}</div>${btn}</div>`};
 const pid=n=>{let x=0;for(const c of n)x=(x*31+c.charCodeAt(0))|0;return'p_'+(x>>>0).toString(36)};
-let PH={};
+let PH={},PHG={};
 const unitTxt=e=>e.t==='time'?'s':'reps';
 
 let S={sessions:[],settings:{vars:{},inc:2,start:null,photos:{}},draft:null};
@@ -496,6 +501,9 @@ let view='seance',sel=null,db=null,col=null,store='local',AS=null;
 const LK='muscu-v1';
 function saveLocal(){try{localStorage.setItem(LK,JSON.stringify(S))}catch(e){toast('Mémoire du téléphone pleine : exporte une sauvegarde')}}
 function savePH(){try{localStorage.setItem(LK+'-photos',JSON.stringify(PH))}catch(e){toast('Mémoire pleine : photo non gardée')}}
+function idb(){return new Promise((ok,ko)=>{const r=indexedDB.open('muscu',1);r.onupgradeneeded=()=>r.result.createObjectStore('gif');r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error)})}
+async function gifPut(n,v){const d=await idb();return new Promise((ok,ko)=>{const t=d.transaction('gif','readwrite');v==null?t.objectStore('gif').delete(n):t.objectStore('gif').put(v,n);t.oncomplete=ok;t.onerror=()=>ko(t.error)})}
+async function gifLoad(){try{const d=await idb();await new Promise(ok=>{const t=d.transaction('gif').objectStore('gif').openCursor();t.onsuccess=()=>{const c=t.result;if(c){PHG[c.key]=c.value;c.continue()}else ok()};t.onerror=ok});render()}catch(e){}}
 function loadPH(){try{PH=JSON.parse(localStorage.getItem(LK+'-photos'))||{}}catch(e){PH={}}}
 function loadLocal(){try{const j=JSON.parse(localStorage.getItem(LK));if(j)S={...S,...j,settings:{...S.settings,...(j.settings||{})}};if(S.draft&&!(S.draft.entries||[]).every(x=>EX[x.ex]||String(x.ex)[0]==='u'))S.draft=null}catch(e){}}
 let dq={};
@@ -622,6 +630,7 @@ function tick(){
 }
 $('#tm').onclick=()=>{T.end-=15000;T.dur=Math.max(15,T.dur-15);tick()};
 $('#tp').onclick=()=>{T.end+=15000;clearTimeout(T.to);T.to=setTimeout(tick,T.end-Date.now()+50);T.dur+=15;$('#timer').classList.remove('end');tick()};
+$('#viewer').onclick=()=>$('#viewer').classList.remove('on');
 $('#tx').onclick=()=>{clearInterval(T.id);$('#timer').classList.remove('on')};
 
 /* ---------- confirm & toast ---------- */
@@ -740,9 +749,10 @@ function render(){
 document.querySelector('nav').onclick=ev=>{const b=ev.target.closest('button');if(b){view=b.dataset.v;render();scrollTo(0,0)}};
 const M=$('#main');
 M.addEventListener('click',ev=>{
+  const pv=!ev.target.closest('button')&&ev.target.closest('[data-view]');if(pv){viewer(pv.dataset.view,pv.dataset.ex,+pv.dataset.vi);return}
   const t=ev.target.closest('button');if(!t)return;
   if(t.dataset.photo!==undefined){pend=t.dataset.photo;$('#pf').value='';$('#pf').click();return}
-  if(t.dataset.unphoto!==undefined){const n=t.dataset.unphoto;ask('Retirer ta photo et revenir au dessin pour « '+n+' » ?',()=>{delete PH[n];savePH();const y=scrollY;render();scrollTo(0,y)});return}
+  if(t.dataset.unphoto!==undefined){const n=t.dataset.unphoto;ask('Retirer ta photo et revenir au dessin pour « '+n+' » ?',()=>{delete PH[n];savePH();if(PHG[n]){delete PHG[n];gifPut(n,null).catch(()=>{})}const y=scrollY;render();scrollTo(0,y)});return}
   const d=S.draft,card=t.closest('.ex'),en=card&&d?d.entries[+card.dataset.i]:null;
   if(t.dataset.pick){if(d&&d.sid!==t.dataset.pick){ask('Une séance est en cours. L\'abandonner pour passer à la '+P[t.dataset.pick].name+' ?',()=>{S.draft=null;del('draft');sel=t.dataset.pick;render()});return}sel=t.dataset.pick;render();return}
   if(t.dataset.start){S.draft=newDraft(t.dataset.start);keepWake();askNotif();if(!S.settings.start){S.settings.start=today();put('settings',S.settings)}put('draft',S.draft);render();scrollTo(0,0);return}
@@ -781,10 +791,19 @@ $('#pf').addEventListener('change',async ev=>{
   const file=ev.target.files[0],n=pend;if(!file||!n)return;
   toast('Enregistrement de la photo…');
   try{
-    const data=await shrink(file);
-    PH[n]=data;savePH();const y=scrollY;render();scrollTo(0,y);toast('Photo enregistrée');
+    const data=await shrink(file);let gif=null;
+    if(file.type==='image/gif'){gif=await readURL(file);if(gif.length>8000000){gif=null;toast('GIF trop lourd : seule l\'image fixe est gardée')}}
+    PH[n]=data;savePH();if(gif){PHG[n]=gif;gifPut(n,gif).catch(()=>toast('GIF non gardé : mémoire du téléphone indisponible'))}else if(PHG[n]){delete PHG[n];gifPut(n,null).catch(()=>{})}const y=scrollY;render();scrollTo(0,y);toast('Photo enregistrée');
   }catch(e){toast('Enregistrement impossible : '+(e&&e.message?e.message:'réessaie'))}
 });
+const readURL=f=>new Promise((ok,ko)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=()=>ko(new Error('lecture impossible'));r.readAsDataURL(f)});
+function viewer(n,exid,vi){
+  const v=$('#viewer'),b=v.querySelector('.vbox');b.textContent='';
+  const g=PHG[n]||PHG[ALIAS[n]],ph=PH[n]||PH[ALIAS[n]];
+  if(g||ph){const im=document.createElement('img');im.src=g||ph;im.alt=n;b.append(im)}
+  else{const e=EX[exid],m=e&&(e.im||[])[vi];if(!m)return;b.innerHTML=FIG.svg(m[0],m[1])}
+  const t=document.createElement('p');t.textContent=n;b.append(t);v.classList.add('on');
+}
 async function shrink(file){
   const url=URL.createObjectURL(file),img=new Image();
   try{
@@ -796,7 +815,7 @@ async function shrink(file){
   }finally{URL.revokeObjectURL(url)}
 }
 function exportData(){
-  const txt=JSON.stringify({app:'muscu-maison',version:1,date:today(),sessions:S.sessions,settings:S.settings,photos:PH});
+  const txt=JSON.stringify({app:'muscu-maison',version:1,date:today(),sessions:S.sessions,settings:S.settings,photos:PH,gifs:PHG});
   const name='muscu-sauvegarde-'+today()+'.txt';
   const dl=()=>{try{const b=new Blob([txt],{type:'application/octet-stream'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);toast('Sauvegarde téléchargée (dossier Téléchargements)')}catch(e){toast('Export impossible : '+e.message)}};
   try{
@@ -817,6 +836,7 @@ async function importData(file){
       for(const s of j.sessions)if(s&&s.id&&!have.has(s.id)&&Array.isArray(s.entries))S.sessions.push(s);
       S.sessions.sort((a,b)=>b.ts-a.ts);
       if(j.settings&&typeof j.settings==='object')S.settings={...S.settings,...j.settings};
+      if(j.gifs&&typeof j.gifs==='object')for(const k in j.gifs){const v=j.gifs[k];if(typeof v==='string'&&v.startsWith('data:image/gif')){PHG[k]=v;gifPut(k,v).catch(()=>{})}}
       if(j.photos&&typeof j.photos==='object')for(const k in j.photos){const v=j.photos[k];if(typeof v==='string'&&v.startsWith('data:image/'))PH[k]=v}
       saveLocal();savePH();render();toast('Sauvegarde importée');
     });
@@ -853,7 +873,7 @@ function finish(){
   relWake();toast(prs.length?'Record battu : '+prs.join(', '):'Séance enregistrée');sel=null;view='hist';render();scrollTo(0,0);
 }
 
-loadLocal();loadPH();render();
+loadLocal();loadPH();render();gifLoad();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 
 }
