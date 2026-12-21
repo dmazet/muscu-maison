@@ -230,6 +230,7 @@ footer{background:var(--bg);color:var(--mute)}
 #viewer.on{display:flex}#viewer .vbox{background:#fff;border-radius:18px;padding:10px;max-width:560px;width:100%;text-align:center}
 #viewer img,#viewer svg{display:block;width:100%;max-height:70vh;object-fit:contain;border-radius:12px}#viewer p{margin:8px 0 2px;color:#3c4048;font-weight:600}
 .pic{cursor:zoom-in;position:relative}.gifb{position:absolute;left:4px;top:4px;background:linear-gradient(135deg,#ffc233,#f08c00);color:#fff;font-size:10px;font-weight:700;border-radius:6px;padding:1px 5px}
+.rmb{border:0;border-radius:999px;background:var(--bg);color:#d0442b;font-size:13px;font-weight:600;padding:6px 14px;min-height:34px;margin-left:6px;box-shadow:3px 3px 7px var(--sh1),-3px -3px 7px var(--sh2)}
 </style>
 </head>
 <body>
@@ -720,7 +721,7 @@ function addForm(){
 }
 function vPlan(){
   let h='<div class="plan">';
-  for(const k in P){const p=P[k];h+=`<h2>${p.name} · ${p.kind} (${p.when||DAYS[p.day]})</h2><p class="muted">Repos ${fmtRest(p.rest)}</p><ul>${p.ex.map(e=>`<li><b>${esc(e.v[0])}</b> : ${e.s} × ${e.lo}-${e.hi} ${unitTxt(e)}${e.per?' '+e.per:''}${e.v.length>1?`<br><span class="alt">Variantes : ${e.v.slice(1).map(esc).join(', ')}</span>`:''}${e.id[0]==='u'?` <button class="phb" data-rmex="${esc(e.id)}">Retirer</button>`:''}</li>`).join('')}</ul>`}
+  for(const k in P){const p=P[k];h+=`<h2>${p.name} · ${p.kind} (${p.when||DAYS[p.day]})</h2><p class="muted">Repos ${fmtRest(p.rest)}</p><ul>${p.ex.map(e=>`<li><b>${esc(e.v[0])}</b> : ${e.s} × ${e.lo}-${e.hi} ${unitTxt(e)}${e.per?' '+e.per:''}${e.v.length>1?`<br><span class="alt">Variantes : ${e.v.slice(1).map(esc).join(', ')}</span>`:''}${e.id[0]==='u'?` <button class="rmb" data-rmex="${esc(e.id)}">Retirer</button>`:''}</li>`).join('')}</ul>`}
   h+=addForm();
   h+=`<h2>Règles</h2><ul>
   <li><b>Double progression :</b> même charge, plus de reps à chaque séance. Haut de la fourchette sur toutes les séries, tu montes d'un palier et repars du bas.</li>
