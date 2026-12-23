@@ -398,7 +398,7 @@ B:{name:'Séance B',kind:'Volume',day:3,rest:75,ex:[
  {id:'n7',im:[['ip','db']],v:['Développé incliné haltères'],s:3,lo:12,hi:15,u:'kg',t:'fix',start:16},
  {id:'n8',im:[['dfly','db']],v:['Écarté décliné haltères'],s:3,lo:12,hi:15,u:'kg',t:'fix',start:8},
  {id:'n9',im:[['urow','kb']],v:['Tirage vertical kettlebell'],s:3,lo:8,hi:10,u:'kg',t:'kb',start:17},
- {id:'n10',im:[['arn','db']],v:['Développé Arnold haltères'],s:3,lo:10,hi:12,u:'kg',t:'fix',start:16},
+ {id:'n10',im:[['arn','db']],v:['Développé assis haltères'],s:3,lo:10,hi:12,u:'kg',t:'fix',start:16},
  {id:'n11',im:[['icurl','db']],v:['Curl incliné haltères'],s:3,lo:10,hi:12,u:'kg',t:'fix',start:8}]},
 C:{name:'Séance C',kind:'Mixte',day:5,rest:105,ex:[
  {id:'n13',im:[['dp','db']],v:['Développé décliné haltères'],s:3,lo:10,hi:12,u:'kg',t:'fix',start:16},
@@ -470,7 +470,7 @@ C:{name:'Séance C',kind:'Mixte',day:5,rest:105,ex:[
 const OLDEX={};for(const k in OLDP)for(const e of OLDP[k].ex)OLDEX[e.id]={...e,sid:k};
 for(const k in MIDP)for(const e of MIDP[k].ex)if(!OLDEX[e.id])OLDEX[e.id]={...e,sid:k};
 for(const e of [{id:'d2',v:['Relevés de genoux suspendu']},{id:'d4',v:['Dead bug']},{id:'d5',v:['Face pull élastique 10 kg']}])OLDEX[e.id]={...e,sid:'D'};
-const ALIAS={'Développé couché haltères':'Développé couché haltères (pause 2 s)','Développé incliné haltères':'Développé incliné haltères (descente 3 s)'};
+const ALIAS={'Développé assis haltères':'Développé Arnold haltères','Développé couché haltères':'Développé couché haltères (pause 2 s)','Développé incliné haltères':'Développé incliné haltères (descente 3 s)'};
 const EX={};for(const k in P)for(const e of P[k].ex)EX[e.id]={...e,sid:k};
 const BASE={};for(const k in P)BASE[k]=P[k].ex.slice();
 const FIGS=[['','Aucune (ma photo)'],['bp','Développé couché'],['ip','Développé incliné'],['dp','Développé décliné'],['dfly','Écarté'],['pu','Pompes'],['po','Pull-over'],['row','Rowing appui banc'],['rowf','Rowing buste penché'],['pull','Tractions'],['sohp','Développé debout'],['arn','Développé assis'],['urow','Tirage vertical'],['shrug','Haussements d\'épaules'],['curl','Curl debout'],['icurl','Curl incliné'],['spider','Curl araignée'],['curlb','Curl élastique'],['crunch','Crunch'],['hkr','Relevés de genoux'],['dbug','Dead bug'],['plank','Gainage']];
