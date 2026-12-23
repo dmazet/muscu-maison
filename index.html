@@ -7,7 +7,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#e8ebf0">
 <link rel="icon" href="icon-192.png?v=3">
-<meta name="claude:search" content="Application de suivi de musculation à la maison, haut du corps, trois séances par semaine. On y ouvre la séance du jour, choisit une variante par exercice, note la charge, les répétitions de chaque série et la gêne au coude, avec un minuteur de repos. Chaque exercice a une illustration du mouvement, position de départ en ombre et muscles travaillés en rouge. Un historique et des conseils de double progression indiquent quand monter la charge. Ressemble à un carnet d'entraînement ou une appli de gym.">
+<meta name="claude:search" content="Application de suivi de musculation à la maison, haut du corps, trois séances par semaine. On y ouvre la séance du jour, choisit une variante par exercice, note la charge, les répétitions de chaque série avec un minuteur de repos. Chaque exercice a une illustration du mouvement, position de départ en ombre et muscles travaillés en rouge. Un historique et des conseils de double progression indiquent quand monter la charge. Ressemble à un carnet d'entraînement ou une appli de gym.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -500,6 +500,7 @@ let view='seance',sel=null,db=null,col=null,store='local',AS=null;
 
 /* ---------- stockage ---------- */
 const LK='muscu-v1';
+function noPain(){let ch=0;for(const s of S.sessions||[]){let c=0;for(const e of s.entries||[])if('pain' in e){delete e.pain;c=1}if(c){ch=1;if(typeof db!=='undefined'&&db)db.doc(col+'/'+s.id).set(s).catch(()=>{})}}for(const e of (S.draft&&S.draft.entries)||[])if('pain' in e){delete e.pain;ch=1}if(ch)saveLocal()}
 function saveLocal(){try{localStorage.setItem(LK,JSON.stringify(S))}catch(e){toast('Mémoire du téléphone pleine : exporte une sauvegarde')}}
 function savePH(){try{localStorage.setItem(LK+'-photos',JSON.stringify(PH))}catch(e){toast('Mémoire pleine : photo non gardée')}}
 function idb(){return new Promise((ok,ko)=>{const r=indexedDB.open('muscu',1);r.onupgradeneeded=()=>r.result.createObjectStore('gif');r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error)})}
@@ -577,7 +578,6 @@ function advice(e,vi,deload){
   }
   const r=L.reps.filter(x=>x>0),last=r.join(' / ')+(e.t==='time'?' s':'');
   const ld=L.load?` à ${L.load} kg`:'';
-  if((L.pain||0)>3)return{c:'warn',h:`<b>Coude à ${L.pain}/10 la dernière fois.</b> Baisse la charge ou passe à une variante prise neutre.`};
   if(deload)return{c:'',h:`<b>Semaine de décharge :</b> même charge${ld}, moitié moins de séries, sans forcer.`};
   const top=r.length>=Math.min(e.s,L.reps.length)&&r.length>=e.s&&r.every(x=>x>=e.hi);
   if(top){
@@ -594,7 +594,7 @@ function newDraft(sid){
     const vi=variantOf(e.id),L=lastEntry(e.id,vi),a=advice(e,vi,w.deload);
     const n=w.deload?Math.ceil(e.s/2):e.s;
     let load=a.load??(L?L.load:(e.u==='kg'?e.start:0));
-    return{ex:e.id,vi,load:load||0,reps:Array(n).fill(null),done:Array(n).fill(false),pain:0,ph:L?L.reps:[]}
+    return{ex:e.id,vi,load:load||0,reps:Array(n).fill(null),done:Array(n).fill(false),ph:L?L.reps:[]}
   })};
 }
 
@@ -665,7 +665,6 @@ function vSeance(){
       <div class="tip ${a.c}">${a.h}</div>
       ${e.u?`<div class="row"><label>${e.u==='lest'?'Lest (kg)':'Charge (kg)'}</label><div class="step"><button data-ld="-1" aria-label="Moins">−</button><input type="number" inputmode="decimal" step="0.5" data-load value="${en.load||0}" aria-label="Charge"><button data-ld="1" aria-label="Plus">+</button></div></div>`:''}
       <div class="sets">${en.reps.map((r,k)=>`<div class="set${en.done[k]?' ok':''}"><span>Série ${k+1}</span><input type="number" inputmode="numeric" data-rep="${k}" value="${r??''}" placeholder="${en.ph[k]??e.hi}" aria-label="${unitTxt(e)} série ${k+1}"><button data-ok="${k}">${en.done[k]?'Faite ✓':'Valider'}</button></div>`).join('')}</div>
-      <div class="row" style="margin:12px 0 0"><label>Coude</label><div class="pain">${Array.from({length:11},(_,v)=>`<button data-pain="${v}" class="${v>3?'hi':''}" aria-pressed="${v===en.pain}">${v}</button>`).join('')}</div></div>
     </div>`}).join('');
   h+=`<label class="muted" for="note">Note (sensations, sommeil…)</label><textarea id="note" rows="2">${esc(d.note)}</textarea>
   <button class="big" id="fin">Terminer et enregistrer</button>
@@ -680,9 +679,8 @@ function vHist(){
   if(!S.sessions.length)return'<p class="empty">Aucune séance enregistrée pour l\'instant.</p>';
   return`<p class="muted">${S.sessions.length} séance${S.sessions.length>1?'s':''} · sauvegardées sur ce téléphone</p>`+S.sessions.map(s=>{
     const vol=(s.entries||[]).reduce((t,e)=>t+e.reps.reduce((a,b)=>a+(b||0),0),0);
-    const mp=Math.max(0,...(s.entries||[]).map(e=>e.pain||0));
-    return`<details class="hist"><summary><span><b>${esc(P[s.sid]?.name||s.sid)}</b> · ${fdate(s.date)}${s.deload?' · décharge':''}${(s.prs||[]).length?' <span class="pr">Record</span>':''}</span><span class="muted">${s.dur?fmtDur(s.dur)+' · ':''}${vol} reps${mp?' · coude '+mp+'/10':''}</span></summary>
-    <table><tr><th>Exercice</th><th>Charge</th><th>Séries</th><th>Coude</th></tr>${(s.entries||[]).map(e=>{const x=EX[e.ex]||OLDEX[e.ex]||(S.settings.oldcustom||[]).find(c=>c&&c.id===e.ex);return`<tr><td>${esc(x&&x.v[e.vi??0]?x.v[e.vi??0]:'Exercice retiré')}</td><td>${e.load?esc(e.load)+' kg':'–'}</td><td>${e.reps.map(r=>r??'–').join(' / ')}</td><td>${e.pain??0}</td></tr>`}).join('')}</table>
+    return`<details class="hist"><summary><span><b>${esc(P[s.sid]?.name||s.sid)}</b> · ${fdate(s.date)}${s.deload?' · décharge':''}${(s.prs||[]).length?' <span class="pr">Record</span>':''}</span><span class="muted">${s.dur?fmtDur(s.dur)+' · ':''}${vol} reps</span></summary>
+    <table><tr><th>Exercice</th><th>Charge</th><th>Séries</th></tr>${(s.entries||[]).map(e=>{const x=EX[e.ex]||OLDEX[e.ex]||(S.settings.oldcustom||[]).find(c=>c&&c.id===e.ex);return`<tr><td>${esc(x&&x.v[e.vi??0]?x.v[e.vi??0]:'Exercice retiré')}</td><td>${e.load?esc(e.load)+' kg':'–'}</td><td>${e.reps.map(r=>r??'–').join(' / ')}</td></tr>`}).join('')}</table>
     ${s.note?`<p class="muted">${esc(s.note)}</p>`:''}
     <button class="ghost" data-del="${esc(s.id)}">Supprimer cette séance</button></details>`}).join('');
 }
@@ -692,7 +690,7 @@ function vProg(){
   for(const k in P)for(const e of P[k].ex)e.v.forEach((n,j)=>{if(!seen.has(n)){seen.add(n);names.push({n,k})}});
   const cur=names.find(x=>x.n===pe)?pe:names[0].n;
   const pts=[];
-  for(const s of [...S.sessions].reverse())for(const e of s.entries||[]){const x=EX[e.ex]||OLDEX[e.ex];if(x&&(x.v[e.vi??0]===cur||ALIAS[cur]===x.v[e.vi??0])){const reps=e.reps.reduce((a,b)=>a+(b||0),0);if(reps)pts.push({d:s.date,reps,load:+e.load||0,best:Math.max(...e.reps.map(r=>r||0)),pain:e.pain||0})}}
+  for(const s of [...S.sessions].reverse())for(const e of s.entries||[]){const x=EX[e.ex]||OLDEX[e.ex];if(x&&(x.v[e.vi??0]===cur||ALIAS[cur]===x.v[e.vi??0])){const reps=e.reps.reduce((a,b)=>a+(b||0),0);if(reps)pts.push({d:s.date,reps,load:+e.load||0,best:Math.max(...e.reps.map(r=>r||0))})}}
   let h=`<div class="prog"><select id="pe" aria-label="Exercice">${['A','B','C','D','K'].map(k=>`<optgroup label="${P[k].name}">${names.filter(x=>x.k===k).map(x=>`<option${x.n===cur?' selected':''}>${esc(x.n)}</option>`).join('')}</optgroup>`).join('')}</select></div>`;
   if(!pts.length)return h+'<p class="empty">Pas encore de données pour cet exercice.</p>';
   const L=pts.slice(-16),hasLoad=L.some(p=>p.load);
@@ -701,9 +699,9 @@ function vProg(){
   h+=`<h2 style="font-size:28px">${hasLoad?(l.load-f.load>=0?'+':'')+(l.load-f.load)+' kg depuis le début':(l.reps-f.reps>=0?'+':'')+(l.reps-f.reps)+' reps depuis le début'}</h2>
   <p class="muted">${pts.length} séance${pts.length>1?'s':''} · dernière : ${l.load?l.load+' kg, ':''}${l.reps} reps au total, meilleure série ${l.best}</p>
   <p class="muted" style="margin:14px 0 0">${hasLoad?'Charge (kg)':'Répétitions totales'} par séance</p>
-  <div class="bars">${L.map((p,i)=>`<div style="height:${vals[i]/mx*100}%;${p.pain>3?'background:var(--warn)':''}"><span>${vals[i]}</span></div>`).join('')}</div>
+  <div class="bars">${L.map((p,i)=>`<div style="height:${vals[i]/mx*100}%;"><span>${vals[i]}</span></div>`).join('')}</div>
   <div class="lbl">${L.map(p=>`<span>${pd(p.d).getDate()}/${pd(p.d).getMonth()+1}</span>`).join('')}</div>
-  ${L.some(p=>p.pain>3)?'<p class="muted">En orange : séance avec une gêne au coude au-dessus de 3.</p>':''}`;
+`;
   return h;
 }
 function addForm(){
@@ -727,8 +725,7 @@ function vPlan(){
   <li><b>Double progression :</b> même charge, plus de reps à chaque séance. Haut de la fourchette sur toutes les séries, tu montes d'un palier et repars du bas.</li>
   <li><b>Charges fixes et poids du corps :</b> plus de reps, puis descente lente ou pause, puis variante plus dure. Tractions : à 4 × 10, leste-toi avec un haltère.</li>
   <li><b>Effort :</b> arrête à 1 ou 2 reps de l'échec, sauf la dernière série des pompes et du gainage.</li>
-  <li><b>Décharge :</b> toutes les 6 semaines, moitié moins de séries.</li>
-  <li><b>Coude :</b> jusqu'à 3/10 qui disparaît le lendemain, ça va. Au-delà, baisse la charge ou passe en prise neutre. Pas d'élévations latérales, de dips ni de tractions prise large.</li></ul>
+  <li><b>Décharge :</b> toutes les 6 semaines, moitié moins de séries.</li></ul>
   <h2>Réglages</h2>
   <div class="row"><label>Palier kettlebell</label><div class="step"><button data-inc="-0.5" aria-label="Moins">−</button><input type="number" step="0.5" id="inc" value="${S.settings.inc}"><button data-inc="0.5" aria-label="Plus">+</button></div><span class="muted">kg</span></div>
   <div class="row"><label>Début du cycle</label><input type="date" id="st" value="${S.settings.start||''}" style="padding:8px;border:1px solid var(--line);border-radius:10px;background:var(--bg);min-height:44px"></div>
@@ -740,7 +737,7 @@ function vPlan(){
   return h;
 }
 function render(){
-  applyCustom();
+  applyCustom();noPain();
   document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===view));
   const m=$('#main');
   m.innerHTML=view==='seance'?vSeance():view==='hist'?vHist():view==='prog'?vProg():vPlan();
@@ -762,7 +759,6 @@ M.addEventListener('click',ev=>{
   if(t.dataset.ok!==undefined&&en){const k=+t.dataset.ok,inp=card.querySelector(`[data-rep="${k}"]`);
     if(!en.done[k]){if(inp.value==='')inp.value=inp.placeholder;en.reps[k]=+inp.value;en.done[k]=true;startTimer(P[d.sid].rest)}else en.done[k]=false;
     put('draft',d);const y=scrollY;render();scrollTo(0,y);return}
-  if(t.dataset.pain&&en){en.pain=+t.dataset.pain;put('draft',d);card.querySelectorAll('[data-pain]').forEach(b=>b.setAttribute('aria-pressed',b===t));return}
   if(t.dataset.rmex){const id=t.dataset.rmex;
     if(S.draft&&S.draft.entries.some(x=>x.ex===id)){toast('Termine d\'abord la séance en cours');return}
     ask('Retirer cet exercice du programme ? Ton historique est gardé.',()=>{const c=(S.settings.custom||[]).find(x=>x.id===id);
@@ -864,7 +860,7 @@ document.addEventListener('submit',ev=>{
 });
 function finish(){
   const d=S.draft;
-  const entries=d.entries.map(e=>({ex:e.ex,vi:e.vi,load:EX[e.ex].u?(+e.load||0):0,reps:e.reps.map(r=>r==null?null:+r),pain:e.pain||0})).filter(e=>e.reps.some(r=>r>0));
+  const entries=d.entries.map(e=>({ex:e.ex,vi:e.vi,load:EX[e.ex].u?(+e.load||0):0,reps:e.reps.map(r=>r==null?null:+r)})).filter(e=>e.reps.some(r=>r>0));
   if(!entries.length){ask('Aucune répétition saisie. Abandonner la séance ?',()=>{S.draft=null;del('draft');render()});return}
   const ts=Date.now(),id='s'+ts;
   const prs=records(entries);
