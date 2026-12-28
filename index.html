@@ -690,18 +690,26 @@ function vProg(){
   for(const k in P)for(const e of P[k].ex)e.v.forEach((n,j)=>{if(!seen.has(n)){seen.add(n);names.push({n,k})}});
   const cur=names.find(x=>x.n===pe)?pe:names[0].n;
   const pts=[];
-  for(const s of [...S.sessions].reverse())for(const e of s.entries||[]){const x=EX[e.ex]||OLDEX[e.ex];if(x&&(x.v[e.vi??0]===cur||ALIAS[cur]===x.v[e.vi??0])){const reps=e.reps.reduce((a,b)=>a+(b||0),0);if(reps)pts.push({d:s.date,reps,load:+e.load||0,best:Math.max(...e.reps.map(r=>r||0))})}}
+  for(const s of [...S.sessions].reverse())for(const e of s.entries||[]){const x=EX[e.ex]||OLDEX[e.ex];if(x&&(x.v[e.vi??0]===cur||ALIAS[cur]===x.v[e.vi??0])){const reps=e.reps.reduce((a,b)=>a+(b||0),0);if(reps)pts.push({d:s.date,reps,load:+e.load||0,best:Math.max(...e.reps.map(r=>r||0)),dl:!!s.deload,x})}}
   let h=`<div class="prog"><select id="pe" aria-label="Exercice">${['A','B','C','D','K'].map(k=>`<optgroup label="${P[k].name}">${names.filter(x=>x.k===k).map(x=>`<option${x.n===cur?' selected':''}>${esc(x.n)}</option>`).join('')}</optgroup>`).join('')}</select></div>`;
   if(!pts.length)return h+'<p class="empty">Pas encore de données pour cet exercice.</p>';
-  const L=pts.slice(-16),hasLoad=L.some(p=>p.load);
-  const vals=L.map(p=>hasLoad?p.load:p.reps),mx=Math.max(...vals,1);
-  const f=pts[0],l=pts[pts.length-1];
-  h+=`<h2 style="font-size:28px">${hasLoad?(l.load-f.load>=0?'+':'')+(l.load-f.load)+' kg depuis le début':(l.reps-f.reps>=0?'+':'')+(l.reps-f.reps)+' reps depuis le début'}</h2>
-  <p class="muted">${pts.length} séance${pts.length>1?'s':''} · dernière : ${l.load?l.load+' kg, ':''}${l.reps} reps au total, meilleure série ${l.best}</p>
-  <p class="muted" style="margin:14px 0 0">${hasLoad?'Charge (kg)':'Répétitions totales'} par séance</p>
-  <div class="bars">${L.map((p,i)=>`<div style="height:${vals[i]/mx*100}%;"><span>${vals[i]}</span></div>`).join('')}</div>
-  <div class="lbl">${L.map(p=>`<span>${pd(p.d).getDate()}/${pd(p.d).getMonth()+1}</span>`).join('')}</div>
-`;
+  const L=pts.slice(-16),x=pts[pts.length-1].x,ut=unitTxt(x),nf=v=>(Math.round(v*10)/10).toLocaleString('fr-FR');
+  // volume = charge × répétitions ; au poids du corps (ou lesté), seules les répétitions comptent
+  const useVol=x.u!=='lest'&&x.t!=='time'&&L.some(p=>p.load),val=p=>useVol?p.load*p.reps:p.reps;
+  const full=pts.filter(p=>!p.dl),R=full.length?full:pts,f=R[0],l=R[R.length-1],z=pts[pts.length-1];
+  const sg=v=>(v>0?'+':v<0?'−':'')+nf(Math.abs(v)),step=L.length>8?2:1,lab=i=>(L.length-1-i)%step===0;
+  const bars=(t,fn)=>{const mx=Math.max(...L.map(fn),1);return`<p class="muted" style="margin:22px 0 0">${t}</p>
+  <div class="bars" style="margin-top:26px">${L.map((p,i)=>`<div style="height:${fn(p)/mx*100}%;${p.dl?'opacity:.4':''}">${lab(i)?`<span>${nf(fn(p))}</span>`:''}</div>`).join('')}</div>
+  <div class="lbl">${L.map((p,i)=>`<span style="overflow:visible;white-space:nowrap">${lab(i)?pd(p.d).getDate()+'/'+(pd(p.d).getMonth()+1):''}</span>`).join('')}</div>`};
+  const v0=val(f),v1=val(l),pct=v0?Math.round((v1-v0)/v0*100):0;
+  h+=`<h2 style="font-size:28px">${R.length<2?'Première séance notée':useVol?(v0?sg(pct)+' % de volume depuis le début':nf(v1)+' kg de volume'):sg(v1-v0)+' '+ut+' depuis le début'}</h2>
+  ${R.length>1?`<p class="muted">${L.some(p=>p.load)?`Charge : ${nf(f.load)} → ${nf(l.load)} kg · `:''}${ut==='s'?'Secondes':'Répétitions'} : ${f.reps} → ${l.reps}</p>`:''}
+  <p class="muted">${pts.length} séance${pts.length>1?'s':''} · dernière : ${z.load?nf(z.load)+' kg, ':''}${z.reps} ${ut} au total, meilleure série ${z.best}</p>`;
+  if(useVol)h+=bars('Volume par séance (charge × répétitions, en kg)',val);
+  h+=bars((ut==='s'?'Secondes totales':'Répétitions totales')+' par séance',p=>p.reps);
+  if(L.some(p=>p.load))h+=bars(x.u==='lest'?'Lest (kg)':'Charge (kg)',p=>p.load);
+  if(useVol)h+='<p class="muted" style="margin-top:16px">Quand tu montes la charge, les répétitions baissent : le volume peut reculer un peu avant de remonter, c\'est normal.</p>';
+  if(L.some(p=>p.dl))h+='<p class="muted">Barres claires : semaine de décharge, non comptée dans l\'évolution.</p>';
   return h;
 }
 function addForm(){
