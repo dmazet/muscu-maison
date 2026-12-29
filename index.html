@@ -231,6 +231,7 @@ footer{background:var(--bg);color:var(--mute)}
 #viewer img,#viewer svg{display:block;width:100%;max-height:70vh;object-fit:contain;border-radius:12px}#viewer p{margin:8px 0 2px;color:#3c4048;font-weight:600}
 .pic{cursor:zoom-in;position:relative}.gifb{position:absolute;left:4px;top:4px;background:linear-gradient(135deg,#ffc233,#f08c00);color:#fff;font-size:10px;font-weight:700;border-radius:6px;padding:1px 5px}
 .plan .pl{list-style:none;padding:0}.pl li{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}.pl .rmb{flex:none;min-height:40px}
+.rg{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0 2px;color:var(--mute);font-size:15px}.rg input{width:56px;min-height:40px;padding:4px;text-align:center;font:600 16px inherit;font-family:inherit;color:var(--ink);background:var(--bg);border:0;border-radius:12px;box-shadow:inset 3px 3px 7px var(--sh1),inset -3px -3px 7px var(--sh2);-moz-appearance:textfield}.rg input::-webkit-inner-spin-button{appearance:none}
 .addto{width:100%;font:600 15px inherit;font-family:inherit;color:var(--ink);background:var(--bg);border:0;border-radius:999px;padding:10px 16px;min-height:44px;margin-top:4px;box-shadow:3px 3px 7px var(--sh1),-3px -3px 7px var(--sh2)}
 .rmb{border:0;border-radius:999px;background:var(--bg);color:#d0442b;font-size:13px;font-weight:600;padding:6px 14px;min-height:34px;margin-left:6px;box-shadow:3px 3px 7px var(--sh1),-3px -3px 7px var(--sh2)}
 </style>
@@ -479,10 +480,12 @@ const FIGS=[['','Aucune (ma photo)'],['bp','Développé couché'],['ip','Dévelo
 const TYPES={kb:['kg','kb','Charge qui monte (kettlebell)'],fix:['kg','fix','Charge fixe (haltères)'],bw:['','bw','Poids du corps / élastique'],time:['','time','Durée (secondes)']};
 function applyCustom(){
   const st=S.settings,cu=Array.isArray(st.custom)?st.custom:[],old=Array.isArray(st.oldcustom)?st.oldcustom:[],rm=Array.isArray(st.removed)?st.removed:[];
-  for(const k in P)P[k].ex=BASE[k].filter(e=>!rm.includes(e.id)).concat(cu.filter(c=>c&&c.sid===k&&c.id&&Array.isArray(c.v)));
+  // plage de répétitions choisie par l'utilisateur, par exercice
+  const rg=st.range||{},wr=e=>rg[e.id]?{...e,lo:rg[e.id].lo,hi:rg[e.id].hi}:e;
+  for(const k in P){P[k].ex=BASE[k].filter(e=>!rm.includes(e.id)).concat(cu.filter(c=>c&&c.sid===k&&c.id&&Array.isArray(c.v))).map(wr);for(const e of BASE[k])EX[e.id]={...wr(e),sid:k}}
   for(const id in EX)if(id[0]==='u')delete EX[id];
   // les exercices retirés restent connus : l'historique et les courbes en ont besoin
-  for(const c of old.concat(cu))if(c&&c.id&&Array.isArray(c.v)&&P[c.sid])EX[c.id]={...c};
+  for(const c of old.concat(cu))if(c&&c.id&&Array.isArray(c.v)&&P[c.sid])EX[c.id]={...wr(c)};
 }
 /* bibliothèque : mouvements des anciens programmes, un par variante */
 const LIB=[];{const seen=new Set([...Object.values(ALIAS),'Développé Arnold haltères assis']);
@@ -517,7 +520,7 @@ function addExisting(k,name){
   const hit=catalog(k).find(([,e])=>e.v[0]===name);if(!hit)return;const e=hit[1],st=S.settings;
   if(BASE[k].some(b=>b.id===e.id)){st.removed=(st.removed||[]).filter(x=>x!==e.id);added(e.id);return}
   if(e.sid===k&&(st.oldcustom||[]).some(x=>x&&x.id===e.id)){st.oldcustom=st.oldcustom.filter(x=>!x||x.id!==e.id);st.custom=(st.custom||[]).concat([e]);added(e.id);return}
-  const c=JSON.parse(JSON.stringify({...e,id:'u'+Date.now().toString(36),sid:k}));
+  const c=JSON.parse(JSON.stringify({...(EX[e.id]||e),id:'u'+Date.now().toString(36),sid:k}));
   st.custom=(st.custom||[]).concat([c]);added(c.id);
 }
 function removeEx(id){
@@ -776,7 +779,7 @@ function addForm(){
 }
 function vPlan(){
   let h='<div class="plan">';
-  for(const k in P){const p=P[k];h+=`<h2>${p.name} · ${p.kind} (${p.when||DAYS[p.day]})</h2><p class="muted">Repos ${fmtRest(p.rest)}</p><ul class="pl">${p.ex.map(e=>`<li><span><b>${esc(e.v[0])}</b> : ${e.s} × ${e.lo}-${e.hi} ${unitTxt(e)}${e.per?' '+e.per:''}${e.v.length>1?`<br><span class="alt">Variantes : ${e.v.slice(1).map(esc).join(', ')}</span>`:''}</span><button class="rmb" data-rmex="${esc(e.id)}" aria-label="Retirer ${esc(e.v[0])}">Retirer</button></li>`).join('')||'<li class="muted">Aucun exercice</li>'}</ul>${addSelect(k)}`}
+  for(const k in P){const p=P[k];h+=`<h2>${p.name} · ${p.kind} (${p.when||DAYS[p.day]})</h2><p class="muted">Repos ${fmtRest(p.rest)}</p><ul class="pl">${p.ex.map(e=>`<li><span><b>${esc(e.v[0])}</b><span class="rg">${e.s} × <input type="number" inputmode="numeric" min="1" max="300" data-rg="lo" data-id="${esc(e.id)}" value="${e.lo}" aria-label="Minimum, ${esc(e.v[0])}"> à <input type="number" inputmode="numeric" min="1" max="300" data-rg="hi" data-id="${esc(e.id)}" value="${e.hi}" aria-label="Maximum, ${esc(e.v[0])}"> ${unitTxt(e)}${e.per?' '+e.per:''}</span>${e.v.length>1?`<span class="alt">Variantes : ${e.v.slice(1).map(esc).join(', ')}</span>`:''}</span><button class="rmb" data-rmex="${esc(e.id)}" aria-label="Retirer ${esc(e.v[0])}">Retirer</button></li>`).join('')||'<li class="muted">Aucun exercice</li>'}</ul>${addSelect(k)}`}
   h+=addForm();
   h+=`<h2>Règles</h2><ul>
   <li><b>Double progression :</b> même charge, plus de reps à chaque séance. Haut de la fourchette sur toutes les séries, tu montes d'un palier et repars du bas.</li>
@@ -836,6 +839,11 @@ M.addEventListener('input',ev=>{
 M.addEventListener('change',ev=>{
   const t=ev.target;
   if(t.id==='pe'){pe=t.value;render()}
+  if(t.dataset.rg){const id=t.dataset.id,e=EX[id];if(!e)return;const v=Math.min(300,Math.round(+t.value)||0);
+    if(v<1){t.value=e[t.dataset.rg];return}
+    const r={lo:e.lo,hi:e.hi};r[t.dataset.rg]=v;if(r.lo>r.hi)r[t.dataset.rg==='lo'?'hi':'lo']=v;
+    S.settings.range={...(S.settings.range||{}),[id]:r};put('settings',S.settings);applyCustom();
+    M.querySelectorAll('[data-rg]').forEach(i=>{if(i.dataset.id===id)i.value=r[i.dataset.rg]});toast(e.v[0]+' : '+r.lo+' à '+r.hi+' '+unitTxt(e));return}
   if(t.dataset.addto&&t.value){const k=t.dataset.addto,v=t.value;
     if(v==='*new'){t.value='';const f=$('#addex');f.elements.sid.value=k;f.scrollIntoView({behavior:'smooth',block:'center'});f.elements.n.focus({preventScroll:true});return}
     addExisting(k,v);const y=scrollY;render();scrollTo(0,y);return}
