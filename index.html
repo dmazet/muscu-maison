@@ -232,6 +232,14 @@ footer{background:var(--bg);color:var(--mute)}
 .pic{cursor:zoom-in;position:relative}.gifb{position:absolute;left:4px;top:4px;background:linear-gradient(135deg,#ffc233,#f08c00);color:#fff;font-size:10px;font-weight:700;border-radius:6px;padding:1px 5px}
 .plan .pl{list-style:none;padding:0}.pl li{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}.pl .rmb{flex:none;min-height:40px}
 .rg{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0 2px;color:var(--mute);font-size:15px}.rg input{width:56px;min-height:40px;padding:4px;text-align:center;font:600 16px inherit;font-family:inherit;color:var(--ink);background:var(--bg);border:0;border-radius:12px;box-shadow:inset 3px 3px 7px var(--sh1),inset -3px -3px 7px var(--sh2);-moz-appearance:textfield}.rg input::-webkit-inner-spin-button{appearance:none}
+.cal{background:var(--bg);border-radius:18px;padding:14px 12px 16px;margin:14px 0 20px;box-shadow:6px 6px 14px var(--sh1),-6px -6px 14px var(--sh2)}
+.calh{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}.calh h2{font-size:20px;margin:0}.calh h2::first-letter{text-transform:uppercase}
+.calh button{width:44px;height:44px;border:0;border-radius:50%;background:var(--bg);color:var(--ink);font-size:24px;line-height:1;box-shadow:3px 3px 7px var(--sh1),-3px -3px 7px var(--sh2)}.calh button:disabled{opacity:.3;box-shadow:none}
+.calg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}.cald{text-align:center;font-size:12px;color:var(--mute)}
+.cd{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:50px;padding:2px;border:0;border-radius:12px;background:none;color:var(--mute);font-family:inherit}.cd small{font-size:13px;line-height:1.2}.cd b{font-size:16px;line-height:1.2}
+.cd.on{background:linear-gradient(135deg,#ffc233,#f08c00);color:#3a2200;cursor:pointer;box-shadow:3px 3px 7px var(--sh1),-3px -3px 7px var(--sh2)}.cd.on small{font-size:11px}.cd.now{outline:2px solid #f08c00;outline-offset:1px}.cd[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:1px}
+.cd i{position:absolute;right:5px;top:5px;width:7px;height:7px;border-radius:50%;background:#d0442b}
+.calt{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 12px}.calt h2{font-size:18px;margin:0}
 .addto{width:100%;font:600 15px inherit;font-family:inherit;color:var(--ink);background:var(--bg);border:0;border-radius:999px;padding:10px 16px;min-height:44px;margin-top:4px;box-shadow:3px 3px 7px var(--sh1),-3px -3px 7px var(--sh2)}
 .rmb{border:0;border-radius:999px;background:var(--bg);color:#d0442b;font-size:13px;font-weight:600;padding:6px 14px;min-height:34px;margin-left:6px;box-shadow:3px 3px 7px var(--sh1),-3px -3px 7px var(--sh2)}
 </style>
@@ -725,11 +733,28 @@ function fmtDur(ms){const m=Math.round(ms/60000);return m<60?m+' min':Math.floor
 function elap(d){return d&&d.t0?fmtDur(Date.now()-d.t0):''}
 setInterval(()=>{const e=document.getElementById('elap');if(e&&S.draft)e.textContent=elap(S.draft)},20000);
 function fmtRest(s){return s>=120?(s/60).toString().replace('.',',')+' min':s+' s'}
+/* mois affiché ('AAAA-MM') et jour choisi dans le calendrier */
+let calM=null,calD=null;
+const ymAdd=(m,n)=>{const[a,b]=m.split('-').map(Number),d=new Date(a,b-1+n,1);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')};
+function calendar(m){
+  const[a,b]=m.split('-').map(Number),first=new Date(a,b-1,1),n=new Date(a,b,0).getDate(),pad=(first.getDay()+6)%7,by={},now=today();
+  for(const s of S.sessions)if(s.date.startsWith(m))(by[s.date]=by[s.date]||[]).push(s);
+  const min=S.sessions.reduce((x,s)=>s.date<x?s.date:x,now).slice(0,7),max=S.sessions.reduce((x,s)=>s.date>x?s.date:x,now).slice(0,7);
+  let h=`<div class="cal"><div class="calh"><button data-cal="-1" aria-label="Mois précédent"${m<=min?' disabled':''}>‹</button><h2 aria-live="polite">${first.toLocaleDateString('fr-FR',{month:'long',year:'numeric'})}</h2><button data-cal="1" aria-label="Mois suivant"${m>=max?' disabled':''}>›</button></div>
+  <div class="calg">${['lun','mar','mer','jeu','ven','sam','dim'].map(x=>`<span class="cald">${x}</span>`).join('')}${'<span></span>'.repeat(pad)}`;
+  for(let d=1;d<=n;d++){
+    const k=m+'-'+String(d).padStart(2,'0'),L=(by[k]||[]).slice().reverse(),c=k===now?' now':'';
+    h+=L.length?`<button class="cd on${c}" data-day="${k}" aria-pressed="${k===calD}" aria-label="${fdate(k)} : ${L.map(s=>esc(P[s.sid]?.name||s.sid)).join(', ')}"><small>${d}</small><b>${L.map(s=>esc(s.sid)).join(' ')}</b>${L.some(s=>(s.prs||[]).length)?'<i></i>':''}</button>`:`<span class="cd${c}"><small>${d}</small></span>`;
+  }
+  return h+'</div></div>';
+}
 function vHist(){
   if(!S.sessions.length)return'<p class="empty">Aucune séance enregistrée pour l\'instant.</p>';
-  return`<p class="muted">${S.sessions.length} séance${S.sessions.length>1?'s':''} · sauvegardées sur ce téléphone</p>`+S.sessions.map(s=>{
+  if(!calM)calM=today().slice(0,7);
+  const list=S.sessions.filter(s=>calD?s.date===calD:s.date.startsWith(calM));
+  return`<p class="muted">${S.sessions.length} séance${S.sessions.length>1?'s':''} · sauvegardées sur ce téléphone</p>`+calendar(calM)+(calD?`<div class="calt"><h2>${pd(calD).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})}</h2><button class="ghost" data-day="">Tout le mois</button></div>`:list.length?`<div class="calt"><h2>${list.length} séance${list.length>1?'s':''} ce mois</h2></div>`:'<p class="empty">Aucune séance ce mois-ci.</p>')+list.map(s=>{
     const vol=(s.entries||[]).reduce((t,e)=>t+e.reps.reduce((a,b)=>a+(b||0),0),0);
-    return`<details class="hist"><summary><span><b>${esc(P[s.sid]?.name||s.sid)}</b> · ${fdate(s.date)}${s.deload?' · décharge':''}${(s.prs||[]).length?' <span class="pr">Record</span>':''}</span><span class="muted">${s.dur?fmtDur(s.dur)+' · ':''}${vol} reps</span></summary>
+    return`<details class="hist"${calD&&list.length===1?' open':''}><summary><span><b>${esc(P[s.sid]?.name||s.sid)}</b> · ${fdate(s.date)}${s.deload?' · décharge':''}${(s.prs||[]).length?' <span class="pr">Record</span>':''}</span><span class="muted">${s.dur?fmtDur(s.dur)+' · ':''}${vol} reps</span></summary>
     <table><tr><th>Exercice</th><th>Charge</th><th>Séries</th></tr>${(s.entries||[]).map(e=>{const x=EX[e.ex]||OLDEX[e.ex]||(S.settings.oldcustom||[]).find(c=>c&&c.id===e.ex);return`<tr><td>${esc(x&&x.v[e.vi??0]?x.v[e.vi??0]:'Exercice retiré')}</td><td>${e.load?esc(e.load)+' kg':'–'}</td><td>${e.reps.map(r=>r??'–').join(' / ')}</td></tr>`}).join('')}</table>
     ${s.note?`<p class="muted">${esc(s.note)}</p>`:''}
     <button class="ghost" data-del="${esc(s.id)}">Supprimer cette séance</button></details>`}).join('');
@@ -827,7 +852,9 @@ M.addEventListener('click',ev=>{
   if(t.id==='exp'){exportData();return}
   if(t.id==='imp'){$('#impf').value='';$('#impf').click();return}
   if(t.id==='cancel'){ask('Abandonner cette séance ? Ce que tu as saisi sera effacé.',()=>{S.draft=null;del('draft');render()});return}
-  if(t.dataset.del){const id=t.dataset.del;ask('Supprimer cette séance de l\'historique ?',()=>{S.sessions=S.sessions.filter(s=>s.id!==id);del(id);render()});return}
+  if(t.dataset.cal){calM=ymAdd(calM,+t.dataset.cal);calD=null;const y=scrollY;render();scrollTo(0,y);return}
+  if(t.dataset.day!==undefined){calD=t.dataset.day&&t.dataset.day!==calD?t.dataset.day:null;const y=scrollY;render();scrollTo(0,y);return}
+  if(t.dataset.del){const id=t.dataset.del;ask('Supprimer cette séance de l\'historique ?',()=>{S.sessions=S.sessions.filter(s=>s.id!==id);del(id);if(calD&&!S.sessions.some(s=>s.date===calD))calD=null;render()});return}
   if(t.dataset.inc){S.settings.inc=Math.max(0.5,(+S.settings.inc||2)+(+t.dataset.inc));put('settings',S.settings);$('#inc').value=S.settings.inc;return}
 });
 M.addEventListener('input',ev=>{
@@ -940,7 +967,7 @@ function finish(){
   const s={kind:'session',id,ts,sid:d.sid,date:d.date,deload:!!d.deload,note:d.note||'',entries,dur:d.t0?ts-d.t0:0,prs};
   S.sessions.unshift(s);S.draft=null;put(id,s);del('draft');
   clearInterval(T.id);$('#timer').classList.remove('on');
-  relWake();toast(prs.length?'Record battu : '+prs.join(', '):'Séance enregistrée');sel=null;view='hist';render();scrollTo(0,0);
+  relWake();toast(prs.length?'Record battu : '+prs.join(', '):'Séance enregistrée');sel=null;view='hist';calD=d.date;calM=d.date.slice(0,7);render();scrollTo(0,0);
 }
 
 loadLocal();loadPH();render();gifLoad();
