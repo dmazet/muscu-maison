@@ -892,6 +892,12 @@ function exportData(){
   }catch(e){}
   dl();
 }
+/* réglages importés : le programme du fichier remplace celui-ci, les exercices créés ici restent connus pour l'historique */
+function mergeSettings(j){
+  const me=S.settings,ok=c=>c&&c.id&&Array.isArray(c.v),cu=(Array.isArray(j.custom)?j.custom:me.custom||[]).filter(ok),ids=new Set(cu.map(c=>c.id)),old=[];
+  for(const c of [...(me.oldcustom||[]),...(Array.isArray(j.oldcustom)?j.oldcustom:[]),...(me.custom||[])])if(ok(c)&&!ids.has(c.id)){ids.add(c.id);old.push(c)}
+  S.settings={...me,...j,vars:{...me.vars,...j.vars},range:{...me.range,...j.range},custom:cu,oldcustom:old};
+}
 async function importData(file){
   try{
     const j=JSON.parse(await file.text());
@@ -900,7 +906,7 @@ async function importData(file){
       const have=new Set(S.sessions.map(s=>s.id));
       for(const s of j.sessions)if(s&&s.id&&!have.has(s.id)&&Array.isArray(s.entries))S.sessions.push(s);
       S.sessions.sort((a,b)=>b.ts-a.ts);
-      if(j.settings&&typeof j.settings==='object')S.settings={...S.settings,...j.settings};
+      if(j.settings&&typeof j.settings==='object')mergeSettings(j.settings);
       if(j.gifs&&typeof j.gifs==='object')for(const k in j.gifs){const v=j.gifs[k];if(typeof v==='string'&&v.startsWith('data:image/gif')){PHG[k]=v;gifPut(k,v).catch(()=>{})}}
       if(j.photos&&typeof j.photos==='object')for(const k in j.photos){const v=j.photos[k];if(typeof v==='string'&&v.startsWith('data:image/'))PH[k]=v}
       saveLocal();savePH();render();toast('Sauvegarde importée');
