@@ -240,6 +240,7 @@ footer{background:var(--bg);color:var(--mute)}
 .cd.on{background:linear-gradient(135deg,#ffc233,#f08c00);color:#3a2200;cursor:pointer;box-shadow:3px 3px 7px var(--sh1),-3px -3px 7px var(--sh2)}.cd.on small{font-size:11px}.cd.now{outline:2px solid #f08c00;outline-offset:1px}.cd[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:1px}
 .cd i{position:absolute;right:5px;top:5px;width:7px;height:7px;border-radius:50%;background:#d0442b}
 .calt{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 12px}.calt h2{font-size:18px;margin:0}
+.rs{margin:14px 0 16px;flex-wrap:wrap}.rs label{width:auto}.rs output{min-width:84px;text-align:center;font-weight:600;align-self:center}
 .addto{width:100%;font:600 15px inherit;font-family:inherit;color:var(--ink);background:var(--bg);border:0;border-radius:999px;padding:10px 16px;min-height:44px;margin-top:4px;box-shadow:3px 3px 7px var(--sh1),-3px -3px 7px var(--sh2)}
 .rmb{border:0;border-radius:999px;background:var(--bg);color:#d0442b;font-size:13px;font-weight:600;padding:6px 14px;min-height:34px;margin-left:6px;box-shadow:3px 3px 7px var(--sh1),-3px -3px 7px var(--sh2)}
 </style>
@@ -486,7 +487,9 @@ const EX={};for(const k in P)for(const e of P[k].ex)EX[e.id]={...e,sid:k};
 const BASE={};for(const k in P)BASE[k]=P[k].ex.slice();
 const FIGS=[['','Aucune (ma photo)'],['bp','Développé couché'],['ip','Développé incliné'],['dp','Développé décliné'],['dfly','Écarté'],['pu','Pompes'],['po','Pull-over'],['row','Rowing appui banc'],['rowf','Rowing buste penché'],['pull','Tractions'],['sohp','Développé debout'],['arn','Développé assis'],['urow','Tirage vertical'],['shrug','Haussements d\'épaules'],['curl','Curl debout'],['icurl','Curl incliné'],['spider','Curl araignée'],['curlb','Curl élastique'],['crunch','Crunch'],['hkr','Relevés de genoux'],['dbug','Dead bug'],['plank','Gainage']];
 const TYPES={kb:['kg','kb','Charge qui monte (kettlebell)'],fix:['kg','fix','Charge fixe (haltères)'],bw:['','bw','Poids du corps / élastique'],time:['','time','Durée (secondes)']};
+const RESTS={};for(const k in P)RESTS[k]=P[k].rest;
 function applyCustom(){
+  for(const k in P)P[k].rest=Math.min(600,Math.max(15,+(S.settings.rest||{})[k]||RESTS[k]));
   const st=S.settings,cu=Array.isArray(st.custom)?st.custom:[],old=Array.isArray(st.oldcustom)?st.oldcustom:[],rm=Array.isArray(st.removed)?st.removed:[];
   // plage de répétitions choisie par l'utilisateur, par exercice
   const rg=st.range||{},wr=e=>rg[e.id]?{...e,lo:rg[e.id].lo,hi:rg[e.id].hi}:e;
@@ -732,7 +735,7 @@ function vSeance(){
 function fmtDur(ms){const m=Math.round(ms/60000);return m<60?m+' min':Math.floor(m/60)+' h '+String(m%60).padStart(2,'0')}
 function elap(d){return d&&d.t0?fmtDur(Date.now()-d.t0):''}
 setInterval(()=>{const e=document.getElementById('elap');if(e&&S.draft)e.textContent=elap(S.draft)},20000);
-function fmtRest(s){return s>=120?(s/60).toString().replace('.',',')+' min':s+' s'}
+function fmtRest(s){return s>=60?Math.floor(s/60)+' min'+(s%60?' '+String(s%60).padStart(2,'0'):''):s+' s'}
 /* mois affiché ('AAAA-MM') et jour choisi dans le calendrier */
 let calM=null,calD=null;
 const ymAdd=(m,n)=>{const[a,b]=m.split('-').map(Number),d=new Date(a,b-1+n,1);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')};
@@ -804,7 +807,7 @@ function addForm(){
 }
 function vPlan(){
   let h='<div class="plan">';
-  for(const k in P){const p=P[k];h+=`<h2>${p.name} · ${p.kind} (${p.when||DAYS[p.day]})</h2><p class="muted">Repos ${fmtRest(p.rest)}</p><ul class="pl">${p.ex.map(e=>`<li><span><b>${esc(e.v[0])}</b><span class="rg">${e.s} × <input type="number" inputmode="numeric" min="1" max="300" data-rg="lo" data-id="${esc(e.id)}" value="${e.lo}" aria-label="Minimum, ${esc(e.v[0])}"> à <input type="number" inputmode="numeric" min="1" max="300" data-rg="hi" data-id="${esc(e.id)}" value="${e.hi}" aria-label="Maximum, ${esc(e.v[0])}"> ${unitTxt(e)}${e.per?' '+e.per:''}</span>${e.v.length>1?`<span class="alt">Variantes : ${e.v.slice(1).map(esc).join(', ')}</span>`:''}</span><button class="rmb" data-rmex="${esc(e.id)}" aria-label="Retirer ${esc(e.v[0])}">Retirer</button></li>`).join('')||'<li class="muted">Aucun exercice</li>'}</ul>${addSelect(k)}`}
+  for(const k in P){const p=P[k];h+=`<h2>${p.name} · ${p.kind} (${p.when||DAYS[p.day]})</h2><div class="row rs"><label>Repos entre les séries</label><div class="step"><button data-rs="-15" data-k="${k}" aria-label="Moins de repos, séance ${k}">−</button><output id="rs${k}">${fmtRest(p.rest)}</output><button data-rs="15" data-k="${k}" aria-label="Plus de repos, séance ${k}">+</button></div></div><ul class="pl">${p.ex.map(e=>`<li><span><b>${esc(e.v[0])}</b><span class="rg">${e.s} × <input type="number" inputmode="numeric" min="1" max="300" data-rg="lo" data-id="${esc(e.id)}" value="${e.lo}" aria-label="Minimum, ${esc(e.v[0])}"> à <input type="number" inputmode="numeric" min="1" max="300" data-rg="hi" data-id="${esc(e.id)}" value="${e.hi}" aria-label="Maximum, ${esc(e.v[0])}"> ${unitTxt(e)}${e.per?' '+e.per:''}</span>${e.v.length>1?`<span class="alt">Variantes : ${e.v.slice(1).map(esc).join(', ')}</span>`:''}</span><button class="rmb" data-rmex="${esc(e.id)}" aria-label="Retirer ${esc(e.v[0])}">Retirer</button></li>`).join('')||'<li class="muted">Aucun exercice</li>'}</ul>${addSelect(k)}`}
   h+=addForm();
   h+=`<h2>Règles</h2><ul>
   <li><b>Double progression :</b> même charge, plus de reps à chaque séance. Haut de la fourchette sur toutes les séries, tu montes d'un palier et repars du bas.</li>
@@ -855,6 +858,7 @@ M.addEventListener('click',ev=>{
   if(t.dataset.cal){calM=ymAdd(calM,+t.dataset.cal);calD=null;const y=scrollY;render();scrollTo(0,y);return}
   if(t.dataset.day!==undefined){calD=t.dataset.day&&t.dataset.day!==calD?t.dataset.day:null;const y=scrollY;render();scrollTo(0,y);return}
   if(t.dataset.del){const id=t.dataset.del;ask('Supprimer cette séance de l\'historique ?',()=>{S.sessions=S.sessions.filter(s=>s.id!==id);del(id);if(calD&&!S.sessions.some(s=>s.date===calD))calD=null;render()});return}
+  if(t.dataset.rs){const k=t.dataset.k,v=Math.min(600,Math.max(15,P[k].rest+(+t.dataset.rs)));S.settings.rest={...(S.settings.rest||{}),[k]:v};put('settings',S.settings);applyCustom();$('#rs'+k).textContent=fmtRest(v);return}
   if(t.dataset.inc){S.settings.inc=Math.max(0.5,(+S.settings.inc||2)+(+t.dataset.inc));put('settings',S.settings);$('#inc').value=S.settings.inc;return}
 });
 M.addEventListener('input',ev=>{
