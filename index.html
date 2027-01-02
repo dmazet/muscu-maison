@@ -287,7 +287,7 @@ body:has(#timer.on) main{padding-bottom:210px}
 .fl{padding-top:6px;padding-bottom:6px}.fl label{display:flex;align-items:center;gap:14px;min-height:62px;cursor:pointer}.fl label+label{border-top:1px solid var(--line)}.fl input{width:24px;height:24px;accent-color:var(--vtt)}
 .cd.vt{background:#0079a8;color:#fff;cursor:pointer;box-shadow:3px 3px 7px var(--sh1),-3px -3px 7px var(--sh2)}.cd.vt b{font-size:13px}.cd.on.vt{color:#3a2200;background:linear-gradient(160deg,#f5a623 52%,#0079a8 52%)}.cd.on.vt b+b{color:#fff}
 .map{position:relative;height:min(84vw,380px);border-radius:14px;overflow:hidden;z-index:0;background:var(--line);font-family:inherit}.mapb{padding:8px}.mapb .mapf{position:absolute;right:10px;top:10px;z-index:1000;border:0;border-radius:999px;min-height:44px;padding:0 16px;font-size:14px;font-weight:600;background:#fff;color:#33373f;box-shadow:0 1px 5px rgba(0,0,0,.4)}
-.map.full{position:fixed;inset:0;height:auto;border-radius:0;z-index:15}.map .leaflet-bar a{width:44px;height:44px;line-height:44px}.mapb .mapv{right:auto;left:10px}
+.map.full{position:fixed;inset:0;height:auto;border-radius:0;z-index:15}.map .leaflet-bar a{width:44px;height:44px;line-height:44px}.map #mapc{position:absolute;inset:0;background:none;font-family:inherit}.mapb .mapv{right:auto;left:10px}
 .mapm{margin:10px 8px 4px!important}
 </style>
 </head>
@@ -900,7 +900,7 @@ function vRide(){
   const nav=(x,l,c)=>`<button class="rnd" ${x?`data-ride="${x.id}"`:'disabled'} aria-label="${l}">${c}</button>`;
   let h=`<div class="lr"><button class="ghost" data-go="vtt">Toutes les sorties</button><span class="two">${nav(pv,'Sortie précédente','‹')}${nav(nx,'Sortie suivante','›')}</span></div>
   <p class="muted" style="margin:14px 0">${[r.h?'Départ à '+hh(r.h):'',stop>=60?hm(stop)+' à l\'arrêt':'',r.temp===null?'':r.temp+' °C'].filter(Boolean).join(', ')}</p>`;
-  if(r.geo&&window.L)h+=`<section class="box mapb"><div class="map" id="map"><button class="mapf mapv" id="mapv">Photo aérienne</button><button class="mapf" id="mapf">Agrandir</button></div><p class="muted mapm" id="mapm" hidden>Fond de carte indisponible : vérifie ta connexion.</p></section>`;
+  if(r.geo&&window.L)h+=`<section class="box mapb"><div class="map" id="map"><div id="mapc"></div><button class="mapf mapv" id="mapv">Photo aérienne</button><button class="mapf" id="mapf">Agrandir</button></div><p class="muted mapm" id="mapm" hidden>Fond de carte indisponible : vérifie ta connexion.</p></section>`;
   else if(r.path.length)h+=`<section class="box">${track(r,'trk',1.8)}${MAP&&!r.geo?'<p class="muted" style="margin:10px 0 0">Pour voir ce parcours sur une carte, ajoute de nouveau son fichier FIT.</p>':''}</section>`;
   if(r.prof.length)h+=`<section class="box"><h2>Altitude</h2><p class="muted" id="rread"></p>${profile(r,true)}<input type="range" id="rr" min="0" max="119" value="${rpos}" aria-label="Position sur le parcours"><p class="ends"><span>De ${fr(r.lo)} à ${fr(r.hi)} m</span><span>${fr(r.km,1)} km</span></p></section>`;
   h+=`<section class="box st6">${[[fr(r.km,1)+' km','distance'],[hm(r.mov),'en roulant'],r.up===null?0:[fr(r.up)+' m','de montée'],[fr(r.avg,1),'km/h en moyenne'],[fr(r.max,1),'km/h maximum'],r.kcal===null?0:[fr(r.kcal),'kcal']].filter(Boolean).map(a=>`<div><b>${a[0]}</b><span>${a[1]}</span></div>`).join('')}</section>`;
@@ -915,12 +915,11 @@ function rideMap(){
   const plan=ign('GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2','png'),photo=ign('ORTHOIMAGERY.ORTHOPHOTOS','jpeg'),msg=b=>{const m=$('#mapm');if(m)m.hidden=b};
   for(const y of[plan,photo])y.on('tileerror',()=>msg(false)).on('tileload',()=>msg(true));
   // petite carte : un doigt fait défiler la page, deux doigts zooment ; en grand, un doigt déplace la carte
-  map=L.map(el,{layers:[plan],dragging:!L.Browser.mobile,scrollWheelZoom:false,zoomSnap:.5});map.attributionControl.setPrefix(false);
+  map=L.map($('#mapc'),{layers:[plan],zoomAnimation:false,dragging:!L.Browser.mobile,scrollWheelZoom:false,zoomSnap:.5});map.attributionControl.setPrefix(false);
   map.zoomControl.remove();L.control.zoom({position:'bottomleft',zoomInTitle:'Zoomer',zoomOutTitle:'Dézoomer'}).addTo(map);
   L.polyline(P,{color:'#fff',weight:7,opacity:.85,interactive:false}).addTo(map);
   const line=L.polyline(P,{color:'#0079a8',weight:4,interactive:false}).addTo(map),fit=()=>map.fitBounds(line.getBounds(),{padding:[22,22],animate:false});
   mdot=L.circleMarker(P[0],{radius:8,color:'#fff',weight:3,fillColor:'#f08c00',fillOpacity:1,interactive:false}).addTo(map);fit();
-  for(const b of[$('#mapf'),$('#mapv')])L.DomEvent.disableClickPropagation(b);
   $('#mapv').onclick=()=>{const ph=map.hasLayer(plan);map.removeLayer(ph?plan:photo);(ph?photo:plan).addTo(map);$('#mapv').textContent=ph?'Plan':'Photo aérienne'};
   $('#mapf').onclick=()=>{const on=el.classList.toggle('full');$('#mapf').textContent=on?'Fermer':'Agrandir';document.body.style.overflow=on?'hidden':'';map.invalidateSize({animate:false});if(on||!L.Browser.mobile)map.dragging.enable();else map.dragging.disable();map.scrollWheelZoom[on?'enable':'disable']();fit()};
 }
