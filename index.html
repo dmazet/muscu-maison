@@ -291,9 +291,8 @@ body:has(#timer.on) main{padding-bottom:210px}
 .mapm{margin:10px 8px 4px!important}
 .box.att{border-left:5px solid #e08600}.gauge{height:12px;border-radius:99px;overflow:hidden;box-shadow:inset 2px 2px 5px var(--sh1),inset -2px -2px 5px var(--sh2);margin:12px 0 10px}.gauge i{display:block;height:100%;border-radius:99px;background:var(--vtt)}.gauge i.w{background:#e08600}.gauge i.x{background:#c0392b}
 .part .lr h2{overflow-wrap:anywhere}.part .lr b{white-space:nowrap}.part label{display:block;font-size:13px;color:var(--mute);margin-top:12px}.part label input{display:block;width:100%;font:16px inherit;font-family:inherit;color:var(--ink);background:var(--bg);border:0;border-radius:12px;padding:10px 14px;min-height:48px;margin-top:6px;box-shadow:inset 3px 3px 7px var(--sh1),inset -3px -3px 7px var(--sh2)}.btns{display:flex;flex-wrap:wrap;gap:10px}
-.seg.s4{gap:7px}.seg.s4 button{padding:0 2px;font-size:13px}.ycv{display:block;width:100%;height:170px;margin-top:12px;border-bottom:1px solid var(--line)}.ycv path,.yk path{fill:none;stroke:var(--vtt);stroke-width:2.2;vector-effect:non-scaling-stroke}.ycv .y0,.yk .y0{stroke:#e08600;stroke-width:3.4}.ycv .y2,.yk .y2{stroke-dasharray:7 4;stroke-width:1.9}.ycv .y3,.yk .y3{stroke-dasharray:2 3;stroke-width:1.9}.ycv .cu{stroke:var(--mute);stroke-width:1}
+.ycv{display:block;width:100%;height:170px;margin-top:12px;border-bottom:1px solid var(--line)}.ycv path,.yk path{fill:none;stroke:var(--vtt);stroke-width:2.2;vector-effect:non-scaling-stroke}.ycv .y0,.yk .y0{stroke:#e08600;stroke-width:3.4}.ycv .y2,.yk .y2{stroke-dasharray:7 4;stroke-width:1.9}.ycv .y3,.yk .y3{stroke-dasharray:2 3;stroke-width:1.9}.ycv .cu{stroke:var(--mute);stroke-width:1}
 .yk{width:100%;border-collapse:collapse}.yk td{padding:6px 0;font-size:15px}.yk td:first-child{width:44px}.yk td:last-child{text-align:right;font-weight:700}.yk svg{width:32px;height:10px;display:block}
-.rname{width:100%;font:16px inherit;font-family:inherit;color:var(--ink);background:var(--bg);border:0;border-radius:12px;padding:12px 14px;min-height:48px;box-shadow:inset 3px 3px 7px var(--sh1),inset -3px -3px 7px var(--sh2)}
 .bil{width:100%;border-collapse:collapse}.bil td{padding:9px 0;border-top:1px solid var(--line);font-size:15px}.bil tr:first-child td{border-top:0}.bil td+td{text-align:right;font-weight:700;white-space:nowrap}.bil td+td+td{font-weight:400;font-size:13px;color:var(--mute);width:1%;padding-left:14px}
 </style>
 </head>
@@ -839,7 +838,7 @@ function cleanRide(r){
 }
 
 /* ---------- sorties vélo : écrans ---------- */
-let map=null,mdot=null,mgeo=null,rid=null,rpos=60,vm=0,yr='',ro=false,ped=null,bm='m',bp=null,rk=null,yday=null,found=null;
+let map=null,mdot=null,mgeo=null,rid=null,rpos=60,vm=0,yr='',ro=false,ped=null,bm='m',bp=null,yday=null,found=null;
 const fr=(x,n=0)=>(+x||0).toLocaleString('fr-FR',{minimumFractionDigits:n,maximumFractionDigits:n});
 const hm=s=>fmtDur(s*1000),hh=h=>h?h.replace(/^0/,'').replace(':',' h '):'';
 /* l'année n'est écrite que pour les années passées */
@@ -867,7 +866,7 @@ function profile(r,line){
 }
 const rideFacts=r=>`<span class="facts"><span><b>${fr(r.km,1)}</b> km</span><span><b>${hm(r.mov)}</b></span>${r.up===null?'':`<span><b>${fr(r.up)}</b> m D+</span>`}</span>`;
 const rideCard=r=>`<button class="ride" data-ride="${r.id}">${track(r,'mini')}<span>${r.org?`<b class="rt">${rName(r)}</b><span class="org">${r.name?'<i>Rando</i>':''}${midD(r.date)}${r.type==='Route'?' · Route':''}</span>`:`<b class="rt">${midD(r.date)}${r.type==='Route'?' · Route':''}</b>`}${rideFacts(r)}${profile(r)}</span></button>`;
-const seg=(a,on)=>`<div class="seg${a.length>3?' s4':''}">${a.map(([v,l])=>`<button data-go="${v}" aria-pressed="${v===on}">${l}</button>`).join('')}</div>`;
+const seg=(a,on)=>`<div class="seg">${a.map(([v,l])=>`<button data-go="${v}" aria-pressed="${v===on}">${l}</button>`).join('')}</div>`;
 const addRides='<button class="big blue" id="fitb">Ajouter des sorties</button>';
 
 /* ---------- rappels de l'accueil ---------- */
@@ -882,7 +881,7 @@ function notices(){
 const dayY=d=>pd(d).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'});
 
 /* ---------- entretien du VTT ---------- */
-const VT=[['vtt','Sorties'],['vprog','Progrès'],['parc','Parcours'],['vent','Entretien']],PRE=[['Chaîne',1500],['Plaquettes de frein',500],['Pneus',2500]];
+const VT=[['vtt','Sorties'],['vprog','Progrès'],['vent','Entretien']],PRE=[['Chaîne',1500],['Plaquettes de frein',500],['Pneus',2500]];
 const isD=d=>/^\d{4}-\d\d-\d\d$/.test(d||'')&&!isNaN(pd(d));
 const parts=()=>(Array.isArray(S.settings.parts)?S.settings.parts:[]).filter(p=>p&&/^e\d+$/.test(p.id||'')&&isD(p.d)&&p.lim>0&&typeof p.n==='string');
 /* les sorties du jour de l'entretien comptent pour l'ancienne pièce ; la route ne compte pas */
@@ -937,58 +936,6 @@ function vBilan(){
   if(bm==='y'){const W=[...Array(12)].map((_,i)=>{const k=bp+'-'+String(i+1).padStart(2,'0'),q=stats(k,k+'-99');return{m:q[1],v:q[6]}}),mx=Math.max(...W.map(w=>w.m+w.v));
     if(mx)h+=`<section class="box"><h2>Temps d'effort par mois</h2><p class="lg"><span><i></i>Muscu</span><span><i class="v"></i>${S.rides.some(r=>r.type==='Route')?'Vélo':'VTT'}</span></p><div class="stk">${W.map(w=>{const t=(w.m+w.v)/3600;return`<div><span>${t?(t<1?'<1':Math.round(t))+'h':''}</span>${w.v?`<i class="v" style="height:${w.v/mx*96}px"></i>`:''}${w.m?`<i style="height:${w.m/mx*96}px"></i>`:''}</div>`}).join('')}</div><div class="stl">${[...'JFMAMJJASOND'].map(x=>`<span>${x}</span>`).join('')}</div></section>`}
   return h+'<p class="muted">Kilos soulevés : charge × répétitions. Les exercices au poids du corps, aux élastiques et lestés n\'y comptent pas.</p>';
-}
-
-/* ---------- parcours habituels ---------- */
-/* deux sorties sont « le même parcours » si au moins 80 % du trajet de chacune passe à moins de 60 à 120 m de l'autre.
-   Avec les positions GPS on compare les lieux ; sans elles, la forme du tracé, calée sur plusieurs repères. */
-const CEL=60,cel=(x,y)=>Math.floor(x/CEL)*1e5+Math.floor(y/CEL);
-function steps(P){
-  const o=[];let r=0;
-  for(let i=1;i<P.length;i++){const[a,b]=[P[i-1],P[i]],L=Math.hypot(b[0]-a[0],b[1]-a[1]);let d=r;for(;d<L;d+=50)o.push([a[0]+(b[0]-a[0])*d/L,a[1]+(b[1]-a[1])*d/L]);r=d-L}
-  return o;
-}
-function shape(P){
-  if(P.length<2)return null;
-  const p=steps(P);if(p.length<10)return null;const g=new Set();for(const q of p)for(let i=-1;i<2;i++)for(let j=-1;j<2;j++)g.add(cel(q[0]+i*CEL,q[1]+j*CEL));
-  const B=p.reduce((m,q)=>[Math.min(m[0],q[0]),Math.min(m[1],q[1]),Math.max(m[2],q[0]),Math.max(m[3],q[1])],[1e9,1e9,-1e9,-1e9]);
-  return{p,g,a:[p[0],p[p.length-1],[B[0],B[1]],[B[2],B[3]],[B[0],B[3]],[B[2],B[1]]]};
-}
-const shG=r=>r.geo?shape(geoOpen(r.geo).map(q=>[q[1]*Math.cos(Math.round(q[0])*Math.PI/180)*111320,q[0]*110540])):null;
-function shP(r){const P=[];let L=0;for(let i=0;i+1<r.path.length;i+=2){P.push([r.path[i],r.path[i+1]]);const n=P.length;if(n>1)L+=Math.hypot(P[n-1][0]-P[n-2][0],P[n-1][1]-P[n-2][1])}const k=r.km*1000/L;return L?shape(P.map(p=>[p[0]*k,p[1]*k])):null}
-const cover=(a,b,x,y)=>a.p.reduce((n,q)=>n+(b.g.has(cel(q[0]+x,q[1]+y))?1:0),0)/a.p.length;
-const alike=(a,b,A)=>A.some(([x,y])=>cover(a,b,x,y)>=.8&&cover(b,a,-x,-y)>=.8);
-const shC=new Map();let rtC=null,rtK='';
-function routes(){
-  const R=S.rides.filter(r=>r.path.length||r.geo),key=R.map(r=>r.id+(r.geo?'g':'')).join();if(key===rtK)return rtC;
-  const X=R.map(r=>{const k=r.id+(r.geo?'g':'');if(!shC.has(k))shC.set(k,{g:shG(r),p:shP(r)});return shC.get(k)}),nb=R.map(()=>[]);
-  for(let i=0;i<R.length;i++)for(let j=i+1;j<R.length;j++){const k=R[i].km/R[j].km;if(k<.9||k>1/.9)continue;const a=X[i],b=X[j];
-    if(a.g&&b.g?alike(a.g,b.g,[[0,0]]):a.p&&b.p&&alike(a.p,b.p,a.p.a.map((u,n)=>[b.p.a[n][0]-u[0],b.p.a[n][1]-u[1]]))){nb[i].push(j);nb[j].push(i)}}
-  const used=new Set(),G=[];
-  for(;;){let b=-1,n=0;nb.forEach((L,i)=>{if(!used.has(i)){const c=L.filter(j=>!used.has(j)).length;if(c>n){n=c;b=i}}});if(b<0)break;const g=[b,...nb[b].filter(j=>!used.has(j))].sort((x,y)=>x-y);g.forEach(i=>used.add(i));G.push(g.map(i=>R[i]))}
-  rtK=key;return rtC=G;
-}
-const routeOf=id=>routes().find(G=>G.some(r=>r.id===id));
-const rtNames=()=>S.settings.routes&&typeof S.settings.routes==='object'?S.settings.routes:{};
-function rtName(G){const N=rtNames(),r=G.find(x=>typeof N[x.id]==='string'&&N[x.id]);return r?N[r.id].slice(0,40):'Parcours de '+fr(G.reduce((t,x)=>t+x.km,0)/G.length)+' km'}
-const bestOf=G=>G.reduce((a,r)=>r.avg>a.avg?r:a);
-function vRoutes(){
-  let h=seg(VT,'parc');const L=routes(),G=rk&&L.find(g=>g.some(r=>r.id===rk));
-  if(G){
-    const b=bestOf(G),N=rtNames(),nm=G.map(r=>N[r.id]).find(Boolean)||'',T=[...G].reverse(),f=T[0],l=G[0],C=T.slice(-10),mx=Math.max(...C.map(r=>r.avg)),d=l.avg-f.avg;
-    h+=`<button class="ghost" data-rt="">Tous les parcours</button><section class="box" style="margin-top:18px"><div class="lr"><div><h2>${esc(rtName(G))}</h2><p class="muted">${G.length} passages depuis le ${dayY(f.date)}</p></div>${track(l,'mini')}</div><input class="rname" id="rtn" maxlength="40" value="${esc(nm)}" placeholder="Donne-lui un nom" aria-label="Nom du parcours" autocomplete="off" enterkeyhint="done"></section>
-    <section class="box"><h2>Vitesse moyenne à chaque passage</h2><p class="muted">${Math.abs(d)<.05?'Même moyenne qu\'au premier passage.':(d>0?'+ ':'− ')+fr(Math.abs(d),1)+' km/h entre le premier et le dernier passage.'}</p><div class="stk tall">${C.map(r=>`<div><span>${fr(r.avg,1)}</span><i class="v" style="height:${r.avg/mx*138}px${r===b?';background:#e08600':''}"></i></div>`).join('')}</div><div class="stl">${C.map(r=>`<span>${r.date.slice(5,7)}/${r.date.slice(2,4)}</span>`).join('')}</div>${G.length>10?'<p class="muted" style="margin:10px 0 0">10 derniers passages.</p>':''}</section>
-    <section class="box"><h2>Tous les passages</h2>${G.map(r=>`<button class="rec" data-ride="${r.id}"><span>${dayY(r.date)}<small>${fr(r.km,1)} km en ${hm(r.mov)}${r===b?' · <b style="font-size:13px">ton record</b>':''}</small></span><b>${fr(r.avg,1)} km/h</b></button>`).join('')}</section>`;
-    return h;
-  }
-  if(!L.length)return h+'<p class="empty">Aucun parcours refait pour l\'instant.<br>Dès que tu fais deux fois le même circuit, il apparaît ici.</p>';
-  return h+`<p class="muted" style="margin-bottom:18px">${plur(L.length,'circuit')} que tu as ${L.length>1?'refaits':'refait'}, avec au moins 80 % du trajet en commun. Le classement se fait sur la vitesse moyenne, car la distance varie un peu d'une fois à l'autre.</p><div class="rl">${[...L].sort((a,b)=>b.length-a.length||b[0].ts-a[0].ts).map(g=>{const b=bestOf(g);return`<button class="ride" data-rt="${g[0].id}">${track(g[0],'mini')}<span><b class="rt">${esc(rtName(g))}</b><span class="org">${g.length} passages, dernier le ${dayY(g[0].date)}</span><span class="facts"><span>Record <b>${fr(b.avg,1)}</b> km/h</span><span><b>${hm(b.mov)}</b></span></span></span></button>`}).join('')}</div>`;
-}
-/* rappel du parcours dans le détail d'une sortie */
-function rtBox(r){
-  const G=routeOf(r.id);if(!G)return'';
-  const b=bestOf(G),n=G.length-G.indexOf(r);
-  return`<section class="box"><h2>${esc(rtName(G))}</h2><p class="muted">${n===1?'1er':n+'e'} passage sur ${G.length}. ${r===b?'C\'est ta meilleure moyenne sur ce parcours.':fr(b.avg-r.avg,1)+' km/h de moins que ton record du '+dayY(b.date)+'.'}</p><button class="ghost" data-rt="${r.id}">Comparer les passages</button></section>`;
 }
 
 /* ---------- années superposées ---------- */
@@ -1080,7 +1027,6 @@ function vRide(){
   else if(r.path.length)h+=`<section class="box">${track(r,'trk',1.8)}${MAP&&!r.geo?'<p class="muted" style="margin:10px 0 0">Pour voir ce parcours sur une carte, ajoute de nouveau son fichier FIT.</p>':''}</section>`;
   const nm=[...new Set(S.rides.filter(x=>x.org&&x.name).map(x=>x.name))];
   h+=`<section class="box rando"><label><input type="checkbox" id="rorg"${r.org?' checked':''}>Randonnée organisée</label>${r.org?`<input type="text" id="rname" maxlength="60" list="rnames" value="${esc(r.name)}" placeholder="Nom de la randonnée" aria-label="Nom de la randonnée" autocomplete="off" enterkeyhint="done"><datalist id="rnames">${nm.map(x=>`<option value="${esc(x)}">`).join('')}</datalist>`:''}</section>`;
-  h+=rtBox(r);
   if(r.prof.length)h+=`<section class="box"><h2>Altitude</h2><p class="muted" id="rread"></p>${profile(r,true)}<input type="range" id="rr" min="0" max="119" value="${rpos}" aria-label="Position sur le parcours"><p class="ends"><span>De ${fr(r.lo)} à ${fr(r.hi)} m</span><span>${fr(r.km,1)} km</span></p></section>`;
   h+=`<section class="box st6">${[[fr(r.km,1)+' km','distance'],[hm(r.mov),'en roulant'],r.up===null?0:[fr(r.up)+' m','de montée'],[fr(r.avg,1),'km/h en moyenne'],[fr(r.max,1),'km/h maximum'],r.kcal===null?0:[fr(r.kcal),'kcal']].filter(Boolean).map(a=>`<div><b>${a[0]}</b><span>${a[1]}</span></div>`).join('')}</section>`;
   if(r.sp.length>1)h+=`<section class="box"><h2>Vitesse à chaque kilomètre</h2><p class="muted">Le plus rapide : km ${kt+1}, à ${fr(top,1)} km/h</p><svg class="pfl" viewBox="0 0 300 90" preserveAspectRatio="none" role="img" aria-label="Vitesse moyenne de chaque kilomètre">${r.sp.map((v,k)=>`<rect x="${(k*w).toFixed(1)}" y="${(90-v/top*86).toFixed(1)}" width="${(w*.84).toFixed(1)}" height="${(v/top*86).toFixed(1)}" fill="${k===kt?'#f08c00':'var(--vtt)'}"/>`).join('')}</svg><p class="ends"><span>km 1</span><span>km ${r.sp.length}</span></p></section>`;
@@ -1268,7 +1214,7 @@ function render(){
   applyCustom();noPain();
   if(map){map.remove();map=mdot=mgeo=null;document.body.style.overflow=''}
   const m=$('#main');
-  m.innerHTML=({accueil:vHome,vtt:vRides,vprog:vRideProg,sortie:vRide,vimport:vImport,vent:vParts,parc:vRoutes,bilan:vBilan,hist:vHist}[view]||(()=>seg(MU,view)+(view==='seance'?vSeance():view==='prog'?vProg():vPlan())))();
+  m.innerHTML=({accueil:vHome,vtt:vRides,vprog:vRideProg,sortie:vRide,vimport:vImport,vent:vParts,bilan:vBilan,hist:vHist}[view]||(()=>seg(MU,view)+(view==='seance'?vSeance():view==='prog'?vProg():vPlan())))();
   const G={accueil:'accueil',seance:'seance',prog:'seance',plan:'seance',hist:'hist',bilan:'hist'}[view]||'vtt',q=view==='sortie'&&S.rides.find(x=>x.id===rid);
   document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===G));
   $('#ttl').textContent=q?q.org&&q.name||longD(q.date):view==='vimport'?(found&&found.n.length?plur(found.n.length,'sortie trouvée','sorties trouvées'):'Aucune nouvelle sortie'):{accueil:'Fonte & Sentiers',seance:'Muscu',vtt:'VTT',hist:'Calendrier'}[G];
@@ -1278,15 +1224,14 @@ function render(){
 }
 
 /* ---------- événements ---------- */
-document.querySelector('nav').onclick=ev=>{const b=ev.target.closest('button');if(b){ped=rk=yday=null;view=b.dataset.v;render();scrollTo(0,0)}};
+document.querySelector('nav').onclick=ev=>{const b=ev.target.closest('button');if(b){ped=yday=null;view=b.dataset.v;render();scrollTo(0,0)}};
 const M=$('#main');
 M.addEventListener('click',ev=>{
   const pv=!ev.target.closest('button')&&ev.target.closest('[data-view]');if(pv){viewer(pv.dataset.view,pv.dataset.ex,+pv.dataset.vi);return}
   const t=ev.target.closest('button');if(!t)return;
-  if(t.dataset.go){rk=null;view=t.dataset.go;render();scrollTo(0,0);return}
+  if(t.dataset.go){view=t.dataset.go;render();scrollTo(0,0);return}
   if(t.dataset.ride){rid=t.dataset.ride;rpos=60;view='sortie';render();scrollTo(0,0);return}
   if(partClick(t))return;
-  if(t.dataset.rt!==undefined){rk=t.dataset.rt||null;view='parc';render();scrollTo(0,0);return}
   if(t.id==='later'){S.snooze=today();saveLocal();keepY();return}
   if(t.dataset.bm){bm=t.dataset.bm;bp=null;keepY();return}
   if(t.dataset.bp){bp=bm==='m'?ymAdd(bp,+t.dataset.bp):String(+bp+ +t.dataset.bp);keepY();return}
@@ -1333,7 +1278,6 @@ M.addEventListener('change',ev=>{
   const t=ev.target;
   if(t.dataset.fit){found.n[+t.dataset.fit].on=t.checked;const y=scrollY;render();scrollTo(0,y);return}
   if(t.dataset.pf){partEdit(t);return}
-  if(t.id==='rtn'){const G=routeOf(rk);if(G){const N={...rtNames()},v=t.value.trim().slice(0,40);G.forEach(r=>delete N[r.id]);if(v)N[rk]=v;S.settings.routes=N;put('settings',S.settings);keepY();toast(v?'Nom enregistré':'Nom retiré')}return}
   if(t.id==='ftype'){found.type=t.value;return}
   if(t.id==='rorg'||t.id==='rname'){const r=S.rides.find(x=>x.id===rid);if(r){
     if(t.id==='rorg'){r.org=t.checked;if(r.org)r.name=r.name||''}else{r.name=t.value.trim().slice(0,60);toast(r.name?'Nom enregistré':'Nom retiré')}
