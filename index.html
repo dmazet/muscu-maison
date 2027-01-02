@@ -8,6 +8,8 @@
 <meta name="theme-color" content="#e8ebf0">
 <link rel="icon" href="icon-192.png?v=3">
 <meta name="claude:search" content="Application Fonte &amp; Sentiers : suivi de musculation à la maison et de sorties VTT importées du compteur (fichiers FIT). On y ouvre la séance du jour, choisit une variante par exercice, note la charge, les répétitions de chaque série avec un minuteur de repos. Chaque exercice a une illustration du mouvement, position de départ en ombre et muscles travaillés en rouge. Un historique et des conseils de double progression indiquent quand monter la charge. Ressemble à un carnet d'entraînement ou une appli de gym.">
+<link rel="stylesheet" href="leaflet/leaflet.css">
+<script src="leaflet/leaflet.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -284,6 +286,9 @@ body:has(#timer.on) main{padding-bottom:210px}
 @media(min-width:792px){header .wrap{padding:0 16px}}
 .fl{padding-top:6px;padding-bottom:6px}.fl label{display:flex;align-items:center;gap:14px;min-height:62px;cursor:pointer}.fl label+label{border-top:1px solid var(--line)}.fl input{width:24px;height:24px;accent-color:var(--vtt)}
 .cd.vt{background:#0079a8;color:#fff;cursor:pointer;box-shadow:3px 3px 7px var(--sh1),-3px -3px 7px var(--sh2)}.cd.vt b{font-size:13px}.cd.on.vt{color:#3a2200;background:linear-gradient(160deg,#f5a623 52%,#0079a8 52%)}.cd.on.vt b+b{color:#fff}
+.map{position:relative;height:min(84vw,380px);border-radius:14px;overflow:hidden;z-index:0;background:var(--line);font-family:inherit}.mapb{padding:8px}.mapb .mapf{position:absolute;right:10px;top:10px;z-index:1000;border:0;border-radius:999px;min-height:44px;padding:0 16px;font-size:14px;font-weight:600;background:#fff;color:#33373f;box-shadow:0 1px 5px rgba(0,0,0,.4)}
+.map.full{position:fixed;inset:0;height:auto;border-radius:0;z-index:15}.map .leaflet-bar a{width:44px;height:44px;line-height:44px}.map #mapc{position:absolute;inset:0;background:none;font-family:inherit}.mapb .mapv{right:auto;left:10px}
+.mapm{margin:10px 8px 4px!important}
 </style>
 </head>
 <body>
@@ -794,19 +799,38 @@ function fitRide(s,recs){
   const av=s[124]??s[14],xv=s[125]??s[15],st=new Date((t0+631065600)*1000),z=n=>String(n).padStart(2,'0');
   return cleanRide({id:'v'+(t0+631065600),ts:st.getTime(),date:st.getFullYear()+'-'+z(st.getMonth()+1)+'-'+z(st.getDate()),h:z(st.getHours())+':'+z(st.getMinutes()),type:'VTT',
     km:D/1000,mov,el,up:s[22]??up,avg:av!==undefined?av*3.6/1000:D/mov*3.6,max:xv!==undefined?xv*3.6/1000:vm*3.6,kcal:s[11]??null,temp:s[57]??(tc.length?tc.reduce((a,b)=>a+b,0)/tc.length:null),
-    lo:al.length?al.reduce((a,b)=>a<b?a:b):null,hi:al.length?al.reduce(mx):null,prof,sp,path});
+    lo:al.length?al.reduce((a,b)=>a<b?a:b):null,hi:al.length?al.reduce(mx):null,prof,sp,path,geo:MAP?geoPack(G.map(a=>[a.la*180/2**31,a.lo*180/2**31])):''});
 }
 const r1=x=>Math.round(x*10)/10;
+/* vrai sur la version qui peut afficher une carte ; ailleurs, les positions GPS ne sont jamais gardées */
+const MAP=true;
+/* positions [lat,lon,…] simplifiées à 4 m près puis compressées (format « polyline » à 5 décimales) */
+function geoPack(P){
+  if(P.length<20)return'';
+  const k=Math.cos(P[0][0]*Math.PI/180)*111320,X=P.map(p=>p[1]*k),Y=P.map(p=>p[0]*110540),keep=new Uint8Array(P.length),st=[[0,P.length-1]];keep[0]=keep[P.length-1]=1;
+  while(st.length){const[a,b]=st.pop();let m=0,j=-1;const dx=X[b]-X[a],dy=Y[b]-Y[a],L=dx*dx+dy*dy;
+    for(let i=a+1;i<b;i++){const u=L?Math.max(0,Math.min(1,((X[i]-X[a])*dx+(Y[i]-Y[a])*dy)/L)):0,d=Math.hypot(X[i]-X[a]-u*dx,Y[i]-Y[a]-u*dy);if(d>m){m=d;j=i}}
+    if(m>4){keep[j]=1;st.push([a,j],[j,b])}}
+  let s='',o=[0,0];
+  P.forEach((p,i)=>{if(keep[i])for(let c=0;c<2;c++){const v=Math.round(p[c]*1e5);let d=v-o[c];o[c]=v;d=d<0?~(d<<1):d<<1;while(d>=32){s+=String.fromCharCode((32|d&31)+63);d>>=5}s+=String.fromCharCode(d+63)}});
+  return s;
+}
+function geoOpen(s){
+  const out=[],o=[0,0];let i=0;
+  while(i<s.length){for(let c=0;c<2;c++){let b,sh=0,v=0;do{b=s.charCodeAt(i++)-63;v|=(b&31)<<sh;sh+=5}while(b>=32&&i<s.length);o[c]+=v&1?~(v>>1):v>>1}out.push([o[0]/1e5,o[1]/1e5])}
+  return out;
+}
 /* ne garde que des valeurs sûres (fichiers importés compris) ; null si la sortie est inutilisable */
 function cleanRide(r){
   if(!r||!/^v\d{6,12}$/.test(r.id||'')||!/^\d{4}-\d\d-\d\d$/.test(r.date||''))return null;
   const n=(x,k=0)=>x===null||x===undefined||!isFinite(+x)?null:Math.round(+x*10**k)/10**k,arr=(a,m)=>Array.isArray(a)?a.slice(0,m).map(x=>n(x,1)||0):[];
   const o={kind:'ride',id:r.id,ts:n(r.ts)||0,date:r.date,h:/^\d\d:\d\d$/.test(r.h||'')?r.h:'',type:r.type==='Route'?'Route':'VTT',km:n(r.km,3)||0,mov:n(r.mov)||0,el:n(r.el)||0,up:n(r.up),avg:n(r.avg,1)||0,max:n(r.max,1)||0,kcal:n(r.kcal),temp:n(r.temp),lo:n(r.lo),hi:n(r.hi),prof:arr(r.prof,120),sp:arr(r.sp,1000),path:arr(r.path,482)};
+  if(MAP&&typeof r.geo==='string'&&r.geo.length<60000&&/^[?-~]+$/.test(r.geo))o.geo=r.geo;
   return o.km>0?o:null;
 }
 
 /* ---------- sorties vélo : écrans ---------- */
-let rid=null,rpos=60,vm=0,found=null;
+let map=null,mdot=null,mgeo=null,rid=null,rpos=60,vm=0,found=null;
 const fr=(x,n=0)=>(+x||0).toLocaleString('fr-FR',{minimumFractionDigits:n,maximumFractionDigits:n});
 const hm=s=>fmtDur(s*1000),hh=h=>h?h.replace(/^0/,'').replace(':',' h '):'';
 const longD=s=>{const t=pd(s).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});return t[0].toUpperCase()+t.slice(1)};
@@ -816,6 +840,8 @@ const shortD=s=>pd(s).getDate()+'/'+(pd(s).getMonth()+1);
 const addD=(s,n)=>{const d=pd(s);d.setDate(d.getDate()+n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const monday=s=>addD(s,-((pd(s).getDay()+6)%7));
 const plur=(n,a,b)=>n+' '+(n>1?b||a+'s':a);
+/* complète une sortie déjà enregistrée avec les positions GPS d'un nouveau fichier ; vrai si elle a changé */
+function addGeo(r){const o=S.rides.find(x=>x.id===r.id);if(!o||o.geo||!r.geo)return false;o.geo=r.geo;put(o.id,o);return true}
 const sortRides=()=>S.rides.sort((a,b)=>b.ts-a.ts);
 const trace=r=>{let d='';for(let i=0;i+1<r.path.length;i+=2)d+=(i?'L':'M')+r.path[i]+' '+r.path[i+1];return d};
 const track=(r,c,w=4)=>r.path.length?`<svg class="${c}" viewBox="-6 -6 112 112" aria-hidden="true"><path d="${trace(r)}" fill="none" stroke="var(--vtt)" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"/>${c==='trk'?'<circle id="rdot" r="3.4" fill="#f08c00" stroke="var(--bg)" stroke-width="1.2"/>':''}</svg>`:'';
@@ -874,11 +900,28 @@ function vRide(){
   const nav=(x,l,c)=>`<button class="rnd" ${x?`data-ride="${x.id}"`:'disabled'} aria-label="${l}">${c}</button>`;
   let h=`<div class="lr"><button class="ghost" data-go="vtt">Toutes les sorties</button><span class="two">${nav(pv,'Sortie précédente','‹')}${nav(nx,'Sortie suivante','›')}</span></div>
   <p class="muted" style="margin:14px 0">${[r.h?'Départ à '+hh(r.h):'',stop>=60?hm(stop)+' à l\'arrêt':'',r.temp===null?'':r.temp+' °C'].filter(Boolean).join(', ')}</p>`;
-  if(r.path.length)h+=`<section class="box">${track(r,'trk',1.8)}</section>`;
+  if(r.geo&&window.L)h+=`<section class="box mapb"><div class="map" id="map"><div id="mapc"></div><button class="mapf mapv" id="mapv">Photo aérienne</button><button class="mapf" id="mapf">Agrandir</button></div><p class="muted mapm" id="mapm" hidden>Fond de carte indisponible : vérifie ta connexion.</p></section>`;
+  else if(r.path.length)h+=`<section class="box">${track(r,'trk',1.8)}${MAP&&!r.geo?'<p class="muted" style="margin:10px 0 0">Pour voir ce parcours sur une carte, ajoute de nouveau son fichier FIT.</p>':''}</section>`;
   if(r.prof.length)h+=`<section class="box"><h2>Altitude</h2><p class="muted" id="rread"></p>${profile(r,true)}<input type="range" id="rr" min="0" max="119" value="${rpos}" aria-label="Position sur le parcours"><p class="ends"><span>De ${fr(r.lo)} à ${fr(r.hi)} m</span><span>${fr(r.km,1)} km</span></p></section>`;
   h+=`<section class="box st6">${[[fr(r.km,1)+' km','distance'],[hm(r.mov),'en roulant'],r.up===null?0:[fr(r.up)+' m','de montée'],[fr(r.avg,1),'km/h en moyenne'],[fr(r.max,1),'km/h maximum'],r.kcal===null?0:[fr(r.kcal),'kcal']].filter(Boolean).map(a=>`<div><b>${a[0]}</b><span>${a[1]}</span></div>`).join('')}</section>`;
   if(r.sp.length>1)h+=`<section class="box"><h2>Vitesse à chaque kilomètre</h2><p class="muted">Le plus rapide : km ${kt+1}, à ${fr(top,1)} km/h</p><svg class="pfl" viewBox="0 0 300 90" preserveAspectRatio="none" role="img" aria-label="Vitesse moyenne de chaque kilomètre">${r.sp.map((v,k)=>`<rect x="${(k*w).toFixed(1)}" y="${(90-v/top*86).toFixed(1)}" width="${(w*.84).toFixed(1)}" height="${(v/top*86).toFixed(1)}" fill="${k===kt?'#f08c00':'var(--vtt)'}"/>`).join('')}</svg><p class="ends"><span>km 1</span><span>km ${r.sp.length}</span></p></section>`;
   return h+`<div class="row"><label for="rtype">Type de sortie</label><select id="rtype" class="addto" style="width:auto">${['VTT','Route'].map(x=>`<option${x===r.type?' selected':''}>${x}</option>`).join('')}</select></div><button class="ghost" data-rdel="${r.id}">Supprimer cette sortie</button>`;
+}
+/* carte : fonds de l'IGN, tracé par-dessus (le tracé reste visible sans connexion) */
+function rideMap(){
+  const el=$('#map'),r=S.rides.find(x=>x.id===rid);if(!el||!r)return;
+  const P=geoOpen(r.geo),cum=[0];for(let i=1;i<P.length;i++)cum.push(cum[i-1]+L.latLng(P[i-1]).distanceTo(P[i]));mgeo={P,cum};
+  const ign=(layer,f)=>L.tileLayer('https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&STYLE=normal&TILEMATRIXSET=PM&LAYER='+layer+'&FORMAT=image/'+f+'&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}',{maxZoom:18,attribution:'© <a href="https://www.ign.fr/" target="_blank" rel="noopener">IGN</a>'});
+  const plan=ign('GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2','png'),photo=ign('ORTHOIMAGERY.ORTHOPHOTOS','jpeg'),msg=b=>{const m=$('#mapm');if(m)m.hidden=b};
+  for(const y of[plan,photo])y.on('tileerror',()=>msg(false)).on('tileload',()=>msg(true));
+  // petite carte : un doigt fait défiler la page, deux doigts zooment ; en grand, un doigt déplace la carte
+  map=L.map($('#mapc'),{layers:[plan],zoomAnimation:false,dragging:!L.Browser.mobile,scrollWheelZoom:false,zoomSnap:.5});map.attributionControl.setPrefix(false);
+  map.zoomControl.remove();L.control.zoom({position:'bottomleft',zoomInTitle:'Zoomer',zoomOutTitle:'Dézoomer'}).addTo(map);
+  L.polyline(P,{color:'#fff',weight:7,opacity:.85,interactive:false}).addTo(map);
+  const line=L.polyline(P,{color:'#0079a8',weight:4,interactive:false}).addTo(map),fit=()=>map.fitBounds(line.getBounds(),{padding:[22,22],animate:false});
+  mdot=L.circleMarker(P[0],{radius:8,color:'#fff',weight:3,fillColor:'#f08c00',fillOpacity:1,interactive:false}).addTo(map);fit();
+  $('#mapv').onclick=()=>{const ph=map.hasLayer(plan);map.removeLayer(ph?plan:photo);(ph?photo:plan).addTo(map);$('#mapv').textContent=ph?'Plan':'Photo aérienne'};
+  $('#mapf').onclick=()=>{const on=el.classList.toggle('full');$('#mapf').textContent=on?'Fermer':'Agrandir';document.body.style.overflow=on?'hidden':'';map.invalidateSize({animate:false});if(on||!L.Browser.mobile)map.dragging.enable();else map.dragging.disable();map.scrollWheelZoom[on?'enable':'disable']();fit()};
 }
 /* déplace le repère sur le tracé et le profil sans redessiner l'écran */
 function ridePos(){
@@ -886,6 +929,7 @@ function ridePos(){
   const q=rpos/119,km=q*r.km,v=r.sp[Math.min(r.sp.length-1,Math.floor(km))],dot=$('#rdot');
   $('#rread').innerHTML=`Km ${fr(km,1)} : <b>${fr(r.prof[rpos]??0)} m</b>${v?', '+fr(v,1)+' km/h':''}`;
   $('#rcur').setAttribute('d','M'+q*300+' 0V90');
+  if(mdot&&mgeo){const{P,cum}=mgeo,t=q*cum[cum.length-1];let i=1;while(i<cum.length-1&&cum[i]<t)i++;const u=(t-cum[i-1])/(cum[i]-cum[i-1]||1);mdot.setLatLng([P[i-1][0]+(P[i][0]-P[i-1][0])*u,P[i-1][1]+(P[i][1]-P[i-1][1])*u])}
   if(dot){const k=Math.round(q*(r.path.length/2-1))*2;dot.setAttribute('cx',r.path[k]);dot.setAttribute('cy',r.path[k+1])}
 }
 function vImport(){
@@ -898,12 +942,14 @@ function vImport(){
   <button class="big blue" id="fitok"${k?'':' disabled'}>${k?'Ajouter '+plur(k,'sortie'):'Aucune sortie choisie'}</button>`;
 }
 async function readFits(files){
-  const F={n:[],dup:0,bad:[],type:'VTT'},have=new Set(S.rides.map(r=>r.id));
+  const F={n:[],dup:0,bad:[],geo:0,type:'VTT'},have=new Set(S.rides.map(r=>r.id));
   for(const f of files){
-    try{const r=parseFit(await f.arrayBuffer());if(!r)throw new Error('sortie illisible');if(have.has(r.id)){F.dup++;continue}have.add(r.id);F.n.push({r,on:true})}
+    try{const r=parseFit(await f.arrayBuffer());if(!r)throw new Error('sortie illisible');if(have.has(r.id)){if(addGeo(r))F.geo++;else F.dup++;continue}have.add(r.id);F.n.push({r,on:true})}
     catch(e){F.bad.push(f.name+' ('+(e instanceof RangeError?'fichier abîmé':e.message||'illisible')+')')}
   }
-  F.n.sort((a,b)=>b.r.ts-a.r.ts);found=F;view='vimport';render();scrollTo(0,0);
+  F.n.sort((a,b)=>b.r.ts-a.r.ts);found=F;view='vimport';
+  if(F.geo){const t='Carte ajoutée à '+plur(F.geo,'sortie');if(F.n.length||F.bad.length)toast(t);else{found=null;view='vtt';toast(t)}}
+  render();scrollTo(0,0);
 }
 function saveRides(){
   const add=found.n.filter(x=>x.on).map(x=>({...x.r,type:found.type}));
@@ -1041,12 +1087,14 @@ function vPlan(){
 }
 function render(){
   applyCustom();noPain();
+  if(map){map.remove();map=mdot=mgeo=null;document.body.style.overflow=''}
   const m=$('#main');
   m.innerHTML=({accueil:vHome,vtt:vRides,vprog:vRideProg,sortie:vRide,vimport:vImport,hist:vHist}[view]||(()=>seg(MU,view)+(view==='seance'?vSeance():view==='prog'?vProg():vPlan())))();
   const G={accueil:'accueil',seance:'seance',prog:'seance',plan:'seance',hist:'hist'}[view]||'vtt',q=view==='sortie'&&S.rides.find(x=>x.id===rid);
   document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===G));
   $('#ttl').textContent=q?longD(q.date):view==='vimport'?(found&&found.n.length?plur(found.n.length,'sortie trouvée','sorties trouvées'):'Aucune nouvelle sortie'):{accueil:'Fonte & Sentiers',seance:'Muscu',vtt:'VTT',hist:'Calendrier'}[G];
   $('#day').textContent=view==='accueil'?longD(today()):'';
+  if(view==='sortie')rideMap();
   ridePos();
 }
 
@@ -1164,9 +1212,9 @@ async function importData(file){
   try{
     const j=JSON.parse(await file.text());
     if(!j||!Array.isArray(j.sessions))throw new Error('fichier non reconnu');
-    const vh=new Set(S.rides.map(r=>r.id)),nr=(Array.isArray(j.rides)?j.rides:[]).map(cleanRide).filter(r=>r&&!vh.has(r.id));
+    const vh=new Set(S.rides.map(r=>r.id)),jr=(Array.isArray(j.rides)?j.rides:[]).map(cleanRide).filter(Boolean),nr=jr.filter(r=>!vh.has(r.id));
     ask('Importer '+plur(j.sessions.length,'séance')+' et '+plur(nr.length,'nouvelle sortie','nouvelles sorties')+' ? Elles s\'ajoutent à celles du téléphone.',()=>{
-      S.rides.push(...nr);sortRides();
+      jr.forEach(addGeo);S.rides.push(...nr);sortRides();
       const have=new Set(S.sessions.map(s=>s.id));
       for(const s of j.sessions)if(s&&s.id&&!have.has(s.id)&&Array.isArray(s.entries))S.sessions.push(s);
       S.sessions.sort((a,b)=>b.ts-a.ts);
