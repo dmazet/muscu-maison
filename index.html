@@ -289,6 +289,9 @@ body:has(#timer.on) main{padding-bottom:210px}
 .map{position:relative;height:min(84vw,380px);border-radius:14px;overflow:hidden;z-index:0;background:var(--line);font-family:inherit}.mapb{padding:8px}.mapb .mapf{position:absolute;right:10px;top:10px;z-index:1000;border:0;border-radius:999px;min-height:44px;padding:0 16px;font-size:14px;font-weight:600;background:#fff;color:#33373f;box-shadow:0 1px 5px rgba(0,0,0,.4)}
 .map.full{position:fixed;inset:0;height:auto;border-radius:0;z-index:15}.map .leaflet-bar a{width:44px;height:44px;line-height:44px}.map #mapc{position:absolute;inset:0;background:none;font-family:inherit}.mapb .mapv{right:auto;left:10px}
 .mapm{margin:10px 8px 4px!important}
+.box.att{border-left:5px solid #e08600}.gauge{height:12px;border-radius:99px;overflow:hidden;box-shadow:inset 2px 2px 5px var(--sh1),inset -2px -2px 5px var(--sh2);margin:12px 0 10px}.gauge i{display:block;height:100%;border-radius:99px;background:var(--vtt)}.gauge i.w{background:#e08600}.gauge i.x{background:#c0392b}
+.part .lr h2{overflow-wrap:anywhere}.part .lr b{white-space:nowrap}.part label{display:block;font-size:13px;color:var(--mute);margin-top:12px}.part label input{display:block;width:100%;font:16px inherit;font-family:inherit;color:var(--ink);background:var(--bg);border:0;border-radius:12px;padding:10px 14px;min-height:48px;margin-top:6px;box-shadow:inset 3px 3px 7px var(--sh1),inset -3px -3px 7px var(--sh2)}.btns{display:flex;flex-wrap:wrap;gap:10px}
+.bil{width:100%;border-collapse:collapse}.bil td{padding:9px 0;border-top:1px solid var(--line);font-size:15px}.bil tr:first-child td{border-top:0}.bil td+td{text-align:right;font-weight:700;white-space:nowrap}.bil td+td+td{font-weight:400;font-size:13px;color:var(--mute);width:1%;padding-left:14px}
 </style>
 </head>
 <body>
@@ -608,15 +611,15 @@ let view='accueil',sel=null,db=null,col=null,store='local',AS=null;
 const LK='muscu-v1';
 function noPain(){let ch=0;for(const s of S.sessions||[]){let c=0;for(const e of s.entries||[])if('pain' in e){delete e.pain;c=1}if(c){ch=1;if(typeof db!=='undefined'&&db)db.doc(col+'/'+s.id).set(s).catch(()=>{})}}for(const e of (S.draft&&S.draft.entries)||[])if('pain' in e){delete e.pain;ch=1}if(ch)saveLocal()}
 function saveLocal(){try{localStorage.setItem(LK,JSON.stringify(S))}catch(e){toast('Mémoire du téléphone pleine : exporte une sauvegarde')}}
-function savePH(){try{localStorage.setItem(LK+'-photos',JSON.stringify(PH))}catch(e){toast('Mémoire pleine : photo non gardée')}}
+function savePH(){S.dirty=1;saveLocal();try{localStorage.setItem(LK+'-photos',JSON.stringify(PH))}catch(e){toast('Mémoire pleine : photo non gardée')}}
 function idb(){return new Promise((ok,ko)=>{const r=indexedDB.open('muscu',1);r.onupgradeneeded=()=>r.result.createObjectStore('gif');r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error)})}
 async function gifPut(n,v){const d=await idb();return new Promise((ok,ko)=>{const t=d.transaction('gif','readwrite');v==null?t.objectStore('gif').delete(n):t.objectStore('gif').put(v,n);t.oncomplete=ok;t.onerror=()=>ko(t.error)})}
 async function gifLoad(){try{const d=await idb();await new Promise(ok=>{const t=d.transaction('gif').objectStore('gif').openCursor();t.onsuccess=()=>{const c=t.result;if(c){PHG[c.key]=c.value;c.continue()}else ok()};t.onerror=ok});render()}catch(e){}}
 function loadPH(){try{PH=JSON.parse(localStorage.getItem(LK+'-photos'))||{}}catch(e){PH={}}}
 function loadLocal(){try{const j=JSON.parse(localStorage.getItem(LK));if(j)S={...S,...j,settings:{...S.settings,...(j.settings||{})}};S.rides=(Array.isArray(S.rides)?S.rides:[]).map(cleanRide).filter(Boolean);if(S.draft&&!(S.draft.entries||[]).every(x=>EX[x.ex]||String(x.ex)[0]==='u'))S.draft=null}catch(e){}}
 let dq={};
-function put(id,data){saveLocal();if(!db)return;clearTimeout(dq[id]);dq[id]=setTimeout(()=>{db.doc(col+'/'+id).set(data).catch(()=>toast('Sauvegarde en ligne impossible, gardée sur cet appareil','warn'))},id==='draft'?800:0)}
-function del(id){saveLocal();if(db)db.doc(col+'/'+id).delete().catch(()=>{})}
+function put(id,data){S.dirty=1;saveLocal();if(!db)return;clearTimeout(dq[id]);dq[id]=setTimeout(()=>{db.doc(col+'/'+id).set(data).catch(()=>toast('Sauvegarde en ligne impossible, gardée sur cet appareil','warn'))},id==='draft'?800:0)}
+function del(id){S.dirty=1;saveLocal();if(db)db.doc(col+'/'+id).delete().catch(()=>{})}
 
 const wait=(p,ms)=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>r(new Error('délai dépassé')),ms))]);
 function status(t,retry){const s=$('#sub');s.textContent='';s.append(t);if(retry){const b=document.createElement('button');b.textContent='Réessayer';b.className='retry';b.onclick=()=>{status('Connexion à ton compte…');connect()};s.append(' ',b)}}
@@ -804,6 +807,8 @@ function fitRide(s,recs){
 const r1=x=>Math.round(x*10)/10;
 /* vrai sur la version qui peut afficher une carte ; ailleurs, les positions GPS ne sont jamais gardées */
 const MAP=true;
+/* vrai si les données ne sont que sur l'appareil : l'accueil rappelle alors de les sauvegarder */
+const LOCAL=true;
 /* positions [lat,lon,…] simplifiées à 4 m près puis compressées (format « polyline » à 5 décimales) */
 function geoPack(P){
   if(P.length<20)return'';
@@ -831,7 +836,7 @@ function cleanRide(r){
 }
 
 /* ---------- sorties vélo : écrans ---------- */
-let map=null,mdot=null,mgeo=null,rid=null,rpos=60,vm=0,yr='',ro=false,found=null;
+let map=null,mdot=null,mgeo=null,rid=null,rpos=60,vm=0,yr='',ro=false,ped=null,bm='m',bp=null,found=null;
 const fr=(x,n=0)=>(+x||0).toLocaleString('fr-FR',{minimumFractionDigits:n,maximumFractionDigits:n});
 const hm=s=>fmtDur(s*1000),hh=h=>h?h.replace(/^0/,'').replace(':',' h '):'';
 /* l'année n'est écrite que pour les années passées */
@@ -862,6 +867,75 @@ const rideCard=r=>`<button class="ride" data-ride="${r.id}">${track(r,'mini')}<s
 const seg=(a,on)=>`<div class="seg">${a.map(([v,l])=>`<button data-go="${v}" aria-pressed="${v===on}">${l}</button>`).join('')}</div>`;
 const addRides='<button class="big blue" id="fitb">Ajouter des sorties</button>';
 
+/* ---------- rappels de l'accueil ---------- */
+const days=(a,b)=>Math.round((pd(b)-pd(a))/864e5);
+const needSave=()=>LOCAL&&S.dirty!==0&&(S.sessions.length||S.rides.length)&&(!S.saved||days(S.saved,today())>=7)&&S.snooze!==today();
+function notices(){
+  let h='';
+  if(needSave())h+=`<section class="box att"><h2>Pense à sauvegarder</h2><p class="muted">${S.saved?'Ta dernière sauvegarde date du '+dayY(S.saved)+'.':'Aucune sauvegarde notée pour l\'instant.'} Tes données ne sont que sur ce téléphone.</p><div class="btns"><button class="ghost" id="exp">Sauvegarder maintenant</button><button class="ghost" id="later">Me le rappeler demain</button></div></section>`;
+  for(const p of parts()){const k=partKm(p);if(k>=p.lim)h+=`<section class="box att"><h2>${esc(p.n)} : entretien à faire</h2><p class="muted">${fr(k)} km parcourus, tu avais fixé ${fr(p.lim)} km.</p><button class="ghost" data-go="vent">Voir l'entretien</button></section>`}
+  return h;
+}
+const dayY=d=>pd(d).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'});
+
+/* ---------- entretien du VTT ---------- */
+const VT=[['vtt','Sorties'],['vprog','Progrès'],['vent','Entretien']],PRE=[['Chaîne',1500],['Plaquettes de frein',500],['Pneus',2500]];
+const isD=d=>/^\d{4}-\d\d-\d\d$/.test(d||'')&&!isNaN(pd(d));
+const parts=()=>(Array.isArray(S.settings.parts)?S.settings.parts:[]).filter(p=>p&&/^e\d+$/.test(p.id||'')&&isD(p.d)&&p.lim>0&&typeof p.n==='string');
+/* les sorties du jour de l'entretien comptent pour l'ancienne pièce ; la route ne compte pas */
+const partKm=p=>(+p.b||0)+S.rides.reduce((t,r)=>r.type!=='Route'&&r.date>p.d?t+r.km:t,0);
+const putParts=L=>{S.settings.parts=L;put('settings',S.settings)};
+const keepY=()=>{const y=scrollY;render();scrollTo(0,y)};
+function vParts(){
+  const L=parts();let h=seg(VT,'vent');
+  if(!L.length)h+='<p class="muted" style="margin-bottom:18px">Choisis les pièces à suivre : tes sorties VTT font avancer leur compteur, et l\'accueil te prévient quand le seuil est atteint.</p>';
+  h+=L.map(p=>{const k=partKm(p),q=k/p.lim,z=(Array.isArray(p.h)?p.h:[]).slice(-1)[0];
+    return`<section class="box part"><div class="lr"><h2>${esc(p.n)}</h2><b>${fr(k)} km</b></div><div class="gauge" role="img" aria-label="${Math.round(q*100)} % du seuil"><i class="${q>=1?'x':q>=.8?'w':''}" style="width:${Math.min(100,q*100).toFixed(1)}%"></i></div>
+    <p class="muted">${q>=1?'<b>Entretien à faire</b>, seuil de '+fr(p.lim)+' km dépassé.':'Encore '+fr(Math.ceil(p.lim-k))+' km avant le seuil de '+fr(p.lim)+' km.'}<br>Compté depuis le ${dayY(p.d)}${p.b?', en partant de '+fr(p.b)+' km':''}.${z?'<br>Fois précédente : '+fr(z.km)+' km.':''}</p>
+    ${ped===p.id?`<label>Nom<input type="text" data-pf="n" maxlength="40" value="${esc(p.n)}"></label><label>Prévenir au bout de (km)<input type="number" inputmode="numeric" min="1" data-pf="lim" value="${p.lim}"></label><label>Posée ou entretenue le<input type="date" max="${today()}" data-pf="d" value="${p.d}"></label><label>Kilomètres déjà faits ce jour-là (0 si neuve)<input type="number" inputmode="numeric" min="0" data-pf="b" value="${+p.b||0}"></label><div class="btns" style="margin-top:16px"><button class="ghost" data-pe="">Terminé</button><button class="ghost" data-pdel="${p.id}">Ne plus suivre</button></div>`
+    :`<div class="btns"><button class="ghost" data-pok="${p.id}">C'est fait aujourd'hui</button><button class="ghost" data-pe="${p.id}">Modifier</button></div>`}</section>`}).join('');
+  const P0=PRE.map((a,i)=>[a[0],i]).filter(a=>!L.some(p=>p.n===a[0]));
+  return h+`<section class="box"><h2>Ajouter un suivi</h2><p class="muted">Les seuils proposés sont des repères, à ajuster selon l'usure que tu constates.</p><div class="btns">${P0.map(a=>`<button class="ghost" data-padd="${a[1]}">${a[0]}</button>`).join('')}<button class="ghost" data-padd="-1">Autre</button></div></section>`;
+}
+function partClick(t){
+  const g=t.dataset,L=parts();
+  if(g.padd!==undefined){const a=PRE[+g.padd]||['Autre entretien',500];ped='e'+Date.now();putParts([...L,{id:ped,n:a[0],lim:a[1],d:today(),b:0,h:[]}]);keepY();document.querySelector('[data-pf=n]').closest('.part').scrollIntoView({block:'start'});return true}
+  if(g.pe!==undefined){ped=g.pe||null;keepY();return true}
+  if(g.pdel){const p=L.find(x=>x.id===g.pdel);ask('Ne plus suivre « '+p.n+' » ?',()=>{putParts(L.filter(x=>x!==p));ped=null;keepY()});return true}
+  if(g.pok){const p=L.find(x=>x.id===g.pok);ask('Remettre « '+p.n+' » à zéro aujourd\'hui ?',()=>{p.h=[...(Array.isArray(p.h)?p.h:[]),{d:today(),km:Math.round(partKm(p))}].slice(-10);p.d=today();p.b=0;putParts(L);keepY();toast('Compteur remis à zéro')});return true}
+  return false;
+}
+function partEdit(t){
+  const L=parts(),p=L.find(x=>x.id===ped),k=t.dataset.pf;if(!p)return;
+  if(k==='n')p.n=t.value.trim().slice(0,40)||p.n;else if(k==='d'){if(isD(t.value)&&t.value<=today())p.d=t.value}else{const v=Math.min(99999,Math.round(+t.value)||0);if(v>=(k==='lim'?1:0))p[k]=v}
+  putParts(L);
+  // seul le haut de la carte est redessiné : le champ suivant garde la main
+  const c=t.closest('.part'),d=document.createElement('div');t.value=p[k];d.innerHTML=vParts();const n=d.querySelector('[data-pdel]').closest('.part');
+  for(const q of['.lr','.gauge','p'])c.querySelector(q).replaceWith(n.querySelector(q));
+}
+
+/* ---------- bilan du mois ou de l'année ---------- */
+const CAL=[['hist','Calendrier'],['bilan','Bilan']];
+const kilos=s=>(s.entries||[]).reduce((t,e)=>{const x=EX[e.ex]||OLDEX[e.ex]||(S.settings.oldcustom||[]).find(c=>c&&c.id===e.ex);return x&&x.u==='lest'||x&&x.t==='time'?t:t+(+e.load||0)*e.reps.reduce((a,b)=>a+(b||0),0)},0);
+const stats=(a,b)=>{const f=x=>x.date>=a&&x.date<=b,s=S.sessions.filter(f),r=S.rides.filter(f),sum=(L,g)=>L.reduce((t,x)=>t+(g(x)||0),0);return[s.length,sum(s,mus),sum(s,kilos),sum(s,x=>(x.prs||[]).length),r.length,sum(r,x=>x.km),sum(r,x=>x.mov),sum(r,x=>x.up)]};
+function vBilan(){
+  let h=seg(CAL,'bilan');const all=[...S.sessions,...S.rides].map(x=>x.date).sort();
+  if(!all.length)return h+'<p class="empty">Aucune séance ni sortie enregistrée pour l\'instant.</p>';
+  const now=today(),n=bm==='m'?7:4,mv=(k,d)=>bm==='m'?ymAdd(k,d):String(+k+d),lo=all[0].slice(0,n),hi=now.slice(0,n);
+  if(!bp||bp.length!==n)bp=all[all.length-1].slice(0,n);
+  const pv=mv(bp,-1),cur=bp===hi,end=cur?now.slice(n):'-99-99',A=stats(bp,bp+'-99-99'),B=stats(pv,pv+end);
+  const mo=(k,o)=>pd(k+'-01').toLocaleDateString('fr-FR',o),ti=bm==='m'?mo(bp,{month:'long',year:'numeric'}):bp,pn=bm==='m'?mo(pv,{month:'long'}):pv;
+  const has=pv>=lo,d=(i,f)=>{if(!has)return'';const x=f(A[i])===f(B[i])?0:A[i]-B[i];return x?(x>0?'+ ':'− ')+f(Math.abs(x)):'='},row=(l,i,f)=>`<tr><td>${l}</td><td>${f(A[i])}</td><td>${d(i,f)}</td></tr>`;
+  const km=x=>fr(x,x&&x<100?1:0)+' km',du=x=>x>=60?hm(x):'0 min';
+  h+=`<div class="chips"><button data-bm="m" aria-pressed="${bm==='m'}">Par mois</button><button data-bm="y" aria-pressed="${bm==='y'}">Par année</button></div><div class="calh"><button data-bp="-1" aria-label="Période précédente"${bp<=lo?' disabled':''}>‹</button><h2 aria-live="polite">${ti}</h2><button data-bp="1" aria-label="Période suivante"${bp>=hi?' disabled':''}>›</button></div>
+  <p class="muted" style="margin:10px 0 16px">${has?'À droite, l\'écart avec '+pn+(cur?' à la même date':'')+'.':'Première période enregistrée, pas encore de comparaison.'}</p>
+  <section class="box"><h2>Muscu</h2><table class="bil">${row('Séances',0,x=>fr(x))}${row('Temps',1,du)}${row('Kilos soulevés',2,x=>fr(x)+' kg')}${row('Records battus',3,x=>fr(x))}</table></section>
+  <section class="box"><h2>${S.rides.some(r=>r.type==='Route')?'Vélo':'VTT'}</h2><table class="bil">${row('Sorties',4,x=>fr(x))}${row('Distance',5,km)}${row('Temps de selle',6,du)}${row('Montée',7,x=>fr(x)+' m')}</table></section>`;
+  if(bm==='y'){const W=[...Array(12)].map((_,i)=>{const k=bp+'-'+String(i+1).padStart(2,'0'),q=stats(k,k+'-99');return{m:q[1],v:q[6]}}),mx=Math.max(...W.map(w=>w.m+w.v));
+    if(mx)h+=`<section class="box"><h2>Temps d'effort par mois</h2><p class="lg"><span><i></i>Muscu</span><span><i class="v"></i>${S.rides.some(r=>r.type==='Route')?'Vélo':'VTT'}</span></p><div class="stk">${W.map(w=>{const t=(w.m+w.v)/3600;return`<div><span>${t?(t<1?'<1':Math.round(t))+'h':''}</span>${w.v?`<i class="v" style="height:${w.v/mx*96}px"></i>`:''}${w.m?`<i style="height:${w.m/mx*96}px"></i>`:''}</div>`}).join('')}</div><div class="stl">${[...'JFMAMJJASOND'].map(x=>`<span>${x}</span>`).join('')}</div></section>`}
+  return h+'<p class="muted">Kilos soulevés : charge × répétitions. Les exercices au poids du corps, aux élastiques et lestés n\'y comptent pas.</p>';
+}
+
 function vHome(){
   const now=today(),mon=monday(now),d=S.draft,doneNow=S.sessions.some(s=>s.date===now);
   const wk=[...Array(7)].map((_,i)=>addD(mon,i)),inW=x=>x.date>=mon&&x.date<=wk[6],ws=S.sessions.filter(inW),wr=S.rides.filter(inW);
@@ -869,6 +943,7 @@ function vHome(){
     const s=ws.filter(x=>x.date===k),r=wr.filter(x=>x.date===k);
     return`<div><span>${'LMMJVSD'[i]}</span><span class="wd${k===now?' now':''}" role="img" aria-label="${longD(k)} : ${[...s.map(x=>'séance '+x.sid),...r.map(()=>'sortie vélo')].join(', ')||'rien'}">${s.length?`<b>${s.map(x=>esc(x.sid)).join('')}</b>`:''}${r.length?`<b class="v">${vLab(r)}</b>`:''}</span></div>`}).join('')}</div>
     <p class="lg"><span><i></i><b>${plur(ws.length,'séance')}</b> ${ws.some(mus)?hm(ws.reduce((t,s)=>t+mus(s),0)):''}</span><span><i class="v"></i><b>${plur(wr.length,'sortie')}</b> ${wr.length?fr(wr.reduce((t,r)=>t+r.km,0),1)+' km':''}</span></p></section>`;
+  h=notices()+h;
   const last=S.sessions[0],sid=d?d.sid:doneNow?({A:'B',B:'C',C:'D',D:'A',K:'D'}[last.sid]||'A'):suggestSid(),p=P[sid],wd=new Date().getDay();
   h+=`<section class="box"><h2>${p.name}, ${esc(p.kind.toLowerCase())}</h2><p class="muted">${d?'En cours, commencée '+fdate(d.date):plur(p.ex.length,'exercice')+(!doneNow&&p.day===wd&&!p.when?', prévue aujourd\'hui':', prochaine séance')}</p><button class="big" ${d||!p.ex.length?'data-go="seance"':`data-start="${sid}"`}>${d?'Reprendre la séance':p.ex.length?'Commencer la séance':'Voir la séance'}</button></section>`;
   const r=S.rides[0];
@@ -886,7 +961,7 @@ const mus=s=>s.dur>0&&s.dur<=144e5?s.dur/1000:0;
 const yearRides=()=>{if(yr&&!S.rides.some(r=>yOf(r.date)===yr))yr='';if(ro&&!S.rides.some(r=>r.org))ro=false;return S.rides.filter(r=>(!yr||yOf(r.date)===yr)&&(!ro||r.org))};
 const years=()=>{const Y=[...new Set(S.rides.map(r=>yOf(r.date)))].sort().reverse();return(Y.length>1||Y[0]&&Y[0]!==yOf(today())?`<div class="chips" role="group" aria-label="Année">${['',...Y].map(y=>`<button data-yr="${y}" aria-pressed="${y===yr}">${y||'Toutes les années'}</button>`).join('')}</div>`:'')+(S.rides.some(r=>r.org)?`<div class="chips" role="group" aria-label="Genre de sortie"><button data-ro="" aria-pressed="${!ro}">Toutes les sorties</button><button data-ro="1" aria-pressed="${ro}">Randos organisées</button></div>`:'')};
 function vRides(){
-  let h=seg([['vtt','Sorties'],['vprog','Progrès']],'vtt');
+  let h=seg(VT,'vtt');
   if(!S.rides.length)return h+`<p class="empty">Aucune sortie pour l'instant.<br>Exporte une sortie depuis l'application de ton compteur, puis ajoute le fichier FIT ici.</p>${addRides}`;
   const R=yearRides();if(!R.length)return h+years()+`<p class="empty">Aucune rando organisée en ${yr}.</p>`+addRides;
   const sum=k=>R.reduce((t,r)=>t+(r[k]||0),0);
@@ -895,7 +970,7 @@ function vRides(){
 }
 const MES=[['Distance','km',r=>r.km,1],['Vitesse','km/h',r=>r.avg,1],['Montée','m',r=>r.up,0],['Durée','',r=>r.mov,0]];
 function vRideProg(){
-  let h=seg([['vtt','Sorties'],['vprog','Progrès']],'vprog');
+  let h=seg(VT,'vprog');
   if(!S.rides.length)return h+'<p class="empty">Ajoute une première sortie pour voir tes progrès.</p>'+addRides;
   const Y=yearRides();if(!Y.length)return h+years()+`<p class="empty">Aucune rando organisée en ${yr}.</p>`;
   const[t,u,f,n]=MES[vm],all=[...Y].reverse().filter(r=>f(r)!==null),L=all.slice(-10),mx=Math.max(...L.map(f),1),show=x=>vm===3?hm(x):fr(x,n);
@@ -1029,7 +1104,7 @@ function vHist(){
   if(!S.sessions.length&&!S.rides.length)return'<p class="empty">Aucune séance ni sortie enregistrée pour l\'instant.</p>';
   if(!calM)calM=today().slice(0,7);
   const inC=s=>calD?s.date===calD:s.date.startsWith(calM),list=S.sessions.filter(inC),rides=S.rides.filter(inC);
-  return`<p class="muted">${plur(S.sessions.length,'séance')} et ${plur(S.rides.length,'sortie')} · sauvegardées sur ce téléphone</p>`+calendar(calM)+(calD?`<div class="calt"><h2>${pd(calD).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})}</h2><button class="ghost" data-day="">Tout le mois</button></div>`:list.length||rides.length?`<div class="calt"><h2>${[list.length?plur(list.length,'séance'):'',rides.length?plur(rides.length,'sortie'):''].filter(Boolean).join(' et ')} ce mois</h2></div>`:'<p class="empty">Rien ce mois-ci.</p>')+(rides.length?`<div class="rl" style="margin:0 0 18px">${rides.map(rideCard).join('')}</div>`:'')+list.map(s=>{
+  return seg(CAL,'hist')+`<p class="muted">${plur(S.sessions.length,'séance')} et ${plur(S.rides.length,'sortie')} · sauvegardées sur ce téléphone</p>`+calendar(calM)+(calD?`<div class="calt"><h2>${pd(calD).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})}</h2><button class="ghost" data-day="">Tout le mois</button></div>`:list.length||rides.length?`<div class="calt"><h2>${[list.length?plur(list.length,'séance'):'',rides.length?plur(rides.length,'sortie'):''].filter(Boolean).join(' et ')} ce mois</h2></div>`:'<p class="empty">Rien ce mois-ci.</p>')+(rides.length?`<div class="rl" style="margin:0 0 18px">${rides.map(rideCard).join('')}</div>`:'')+list.map(s=>{
     const vol=(s.entries||[]).reduce((t,e)=>t+e.reps.reduce((a,b)=>a+(b||0),0),0);
     return`<details class="hist"${calD&&list.length===1?' open':''}><summary><span><b>${esc(P[s.sid]?.name||s.sid)}</b> · ${fdate(s.date)}${s.deload?' · décharge':''}${(s.prs||[]).length?' <span class="pr">Record</span>':''}</span><span class="muted">${s.dur?fmtDur(s.dur)+' · ':''}${vol} reps</span></summary>
     <table><tr><th>Exercice</th><th>Charge</th><th>Séries</th></tr>${(s.entries||[]).map(e=>{const x=EX[e.ex]||OLDEX[e.ex]||(S.settings.oldcustom||[]).find(c=>c&&c.id===e.ex);return`<tr><td>${esc(x&&x.v[e.vi??0]?x.v[e.vi??0]:'Exercice retiré')}</td><td>${e.load?esc(e.load)+' kg':'–'}</td><td>${e.reps.map(r=>r??'–').join(' / ')}</td></tr>`}).join('')}</table>
@@ -1093,7 +1168,7 @@ function vPlan(){
   <div class="row"><label>Début du cycle</label><input type="date" id="st" value="${S.settings.start||''}" style="padding:8px;border:1px solid var(--line);border-radius:10px;background:var(--bg);min-height:44px"></div>
   <p class="muted">Le début du cycle sert à compter les semaines et à placer la décharge. Il se remplit tout seul à ta première séance.</p>
   <h2>Sauvegarde</h2>
-  <p class="muted">Tes données restent sur ce téléphone, sans connexion. Exporte une sauvegarde de temps en temps.</p>
+  <p class="muted">Tes données restent sur ce téléphone, sans connexion. ${S.saved?'Dernière sauvegarde le '+dayY(S.saved)+'.':'Exporte une sauvegarde chaque semaine.'}</p>
   <div class="row"><button class="ghost" id="exp">Exporter mes données</button><button class="ghost" id="imp">Importer une sauvegarde</button></div>
   <input type="file" id="impf" accept=".txt,.json,text/plain,application/json" style="position:fixed;left:-9999px;opacity:0" tabindex="-1" aria-hidden="true"></div>`;
   return h;
@@ -1102,8 +1177,8 @@ function render(){
   applyCustom();noPain();
   if(map){map.remove();map=mdot=mgeo=null;document.body.style.overflow=''}
   const m=$('#main');
-  m.innerHTML=({accueil:vHome,vtt:vRides,vprog:vRideProg,sortie:vRide,vimport:vImport,hist:vHist}[view]||(()=>seg(MU,view)+(view==='seance'?vSeance():view==='prog'?vProg():vPlan())))();
-  const G={accueil:'accueil',seance:'seance',prog:'seance',plan:'seance',hist:'hist'}[view]||'vtt',q=view==='sortie'&&S.rides.find(x=>x.id===rid);
+  m.innerHTML=({accueil:vHome,vtt:vRides,vprog:vRideProg,sortie:vRide,vimport:vImport,vent:vParts,bilan:vBilan,hist:vHist}[view]||(()=>seg(MU,view)+(view==='seance'?vSeance():view==='prog'?vProg():vPlan())))();
+  const G={accueil:'accueil',seance:'seance',prog:'seance',plan:'seance',hist:'hist',bilan:'hist'}[view]||'vtt',q=view==='sortie'&&S.rides.find(x=>x.id===rid);
   document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===G));
   $('#ttl').textContent=q?q.org&&q.name||longD(q.date):view==='vimport'?(found&&found.n.length?plur(found.n.length,'sortie trouvée','sorties trouvées'):'Aucune nouvelle sortie'):{accueil:'Fonte & Sentiers',seance:'Muscu',vtt:'VTT',hist:'Calendrier'}[G];
   $('#day').textContent=view==='accueil'?longD(today()):'';
@@ -1112,13 +1187,17 @@ function render(){
 }
 
 /* ---------- événements ---------- */
-document.querySelector('nav').onclick=ev=>{const b=ev.target.closest('button');if(b){view=b.dataset.v;render();scrollTo(0,0)}};
+document.querySelector('nav').onclick=ev=>{const b=ev.target.closest('button');if(b){ped=null;view=b.dataset.v;render();scrollTo(0,0)}};
 const M=$('#main');
 M.addEventListener('click',ev=>{
   const pv=!ev.target.closest('button')&&ev.target.closest('[data-view]');if(pv){viewer(pv.dataset.view,pv.dataset.ex,+pv.dataset.vi);return}
   const t=ev.target.closest('button');if(!t)return;
   if(t.dataset.go){view=t.dataset.go;render();scrollTo(0,0);return}
   if(t.dataset.ride){rid=t.dataset.ride;rpos=60;view='sortie';render();scrollTo(0,0);return}
+  if(partClick(t))return;
+  if(t.id==='later'){S.snooze=today();saveLocal();keepY();return}
+  if(t.dataset.bm){bm=t.dataset.bm;bp=null;keepY();return}
+  if(t.dataset.bp){bp=bm==='m'?ymAdd(bp,+t.dataset.bp):String(+bp+ +t.dataset.bp);keepY();return}
   if(t.dataset.ro!==undefined){ro=!!t.dataset.ro;const y=scrollY;render();scrollTo(0,y);return}
   if(t.dataset.yr!==undefined){yr=t.dataset.yr;const y=scrollY;render();scrollTo(0,y);return}
   if(t.dataset.mes){vm=+t.dataset.mes;const y=scrollY;render();scrollTo(0,y);return}
@@ -1160,6 +1239,7 @@ M.addEventListener('input',ev=>{
 M.addEventListener('change',ev=>{
   const t=ev.target;
   if(t.dataset.fit){found.n[+t.dataset.fit].on=t.checked;const y=scrollY;render();scrollTo(0,y);return}
+  if(t.dataset.pf){partEdit(t);return}
   if(t.id==='ftype'){found.type=t.value;return}
   if(t.id==='rorg'||t.id==='rname'){const r=S.rides.find(x=>x.id===rid);if(r){
     if(t.id==='rorg'){r.org=t.checked;if(r.org)r.name=r.name||''}else{r.name=t.value.trim().slice(0,60);toast(r.name?'Nom enregistré':'Nom retiré')}
@@ -1207,14 +1287,15 @@ async function shrink(file){
     return c.toDataURL('image/jpeg',.8);
   }finally{URL.revokeObjectURL(url)}
 }
+function saved(){S.saved=today();S.dirty=0;saveLocal();keepY()}
 function exportData(){
   const txt=JSON.stringify({app:'muscu-maison',version:1,date:today(),sessions:S.sessions,rides:S.rides,settings:S.settings,photos:PH,gifs:PHG});
   const name='fonte-sentiers-sauvegarde-'+today()+'.txt';
-  const dl=()=>{try{const b=new Blob([txt],{type:'application/octet-stream'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);toast('Sauvegarde téléchargée (dossier Téléchargements)')}catch(e){toast('Export impossible : '+e.message)}};
+  const dl=()=>{try{const b=new Blob([txt],{type:'application/octet-stream'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);saved();toast('Sauvegarde téléchargée (dossier Téléchargements)')}catch(e){toast('Export impossible : '+e.message)}};
   try{
     const f=new File([txt],name,{type:'text/plain'});
     if(navigator.canShare&&navigator.canShare({files:[f]})){
-      navigator.share({files:[f],title:'Sauvegarde Fonte & Sentiers'}).then(()=>toast('Sauvegarde envoyée')).catch(e=>{if(e&&e.name==='AbortError')return;dl()});
+      navigator.share({files:[f],title:'Sauvegarde Fonte & Sentiers'}).then(()=>{saved();toast('Sauvegarde envoyée')}).catch(e=>{if(e&&e.name==='AbortError')return;dl()});
       return;
     }
   }catch(e){}
