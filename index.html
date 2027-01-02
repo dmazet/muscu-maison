@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Muscu maison</title>
+<title>Fonte &amp; Sentiers</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#e8ebf0">
 <link rel="icon" href="icon-192.png?v=3">
-<meta name="claude:search" content="Application de suivi de musculation à la maison, haut du corps, trois séances par semaine. On y ouvre la séance du jour, choisit une variante par exercice, note la charge, les répétitions de chaque série avec un minuteur de repos. Chaque exercice a une illustration du mouvement, position de départ en ombre et muscles travaillés en rouge. Un historique et des conseils de double progression indiquent quand monter la charge. Ressemble à un carnet d'entraînement ou une appli de gym.">
+<meta name="claude:search" content="Application Fonte &amp; Sentiers : suivi de musculation à la maison et de sorties VTT importées du compteur (fichiers FIT). On y ouvre la séance du jour, choisit une variante par exercice, note la charge, les répétitions de chaque série avec un minuteur de repos. Chaque exercice a une illustration du mouvement, position de départ en ombre et muscles travaillés en rouge. Un historique et des conseils de double progression indiquent quand monter la charge. Ressemble à un carnet d'entraînement ou une appli de gym.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -243,28 +243,69 @@ footer{background:var(--bg);color:var(--mute)}
 .rs{margin:14px 0 16px;flex-wrap:wrap}.rs label{width:auto}.rs output{min-width:84px;text-align:center;font-weight:600;align-self:center}
 .addto{width:100%;font:600 15px inherit;font-family:inherit;color:var(--ink);background:var(--bg);border:0;border-radius:999px;padding:10px 16px;min-height:44px;margin-top:4px;box-shadow:3px 3px 7px var(--sh1),-3px -3px 7px var(--sh2)}
 .rmb{border:0;border-radius:999px;background:var(--bg);color:#d0442b;font-size:13px;font-weight:600;padding:6px 14px;min-height:34px;margin-left:6px;box-shadow:3px 3px 7px var(--sh1),-3px -3px 7px var(--sh2)}
+/* Fonte & Sentiers : navigation en bas, couleurs VTT, accueil et sorties */
+:root{--mute:#59606b;--vtt:#0079a8;--txa:#8f4c00}
+:root[data-theme=dark]{--mute:#a9afb8;--vtt:#3a9fce;--txa:#f5a623}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--mute:#a9afb8;--vtt:#3a9fce;--txa:#f5a623}}
+.top h1{font-size:30px;font-weight:700;letter-spacing:-.02em}.top p:empty{display:none}#day{font-size:15px}
+#sub a{color:var(--txa)!important}
+main{padding:18px 16px 130px}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:4;margin:0;gap:8px;background:var(--bg);box-shadow:0 -5px 14px var(--sh1);padding:8px max(12px,calc(50% - 380px)) calc(10px + env(safe-area-inset-bottom))}
+nav button{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;font-weight:600;padding:6px 2px;min-height:54px;box-shadow:none}
+nav button[aria-selected=true]{color:var(--txa)}
+nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#timer{bottom:calc(72px + env(safe-area-inset-bottom));padding-bottom:10px;z-index:3;transform:translateY(calc(100% + 90px));visibility:hidden}#timer.on{visibility:visible}
+body:has(#timer.on) main{padding-bottom:210px}
+.seg{display:flex;gap:10px;margin-bottom:20px}
+.seg button{flex:1;border:0;border-radius:14px;min-height:46px;font-size:14px;font-weight:600;background:var(--bg);color:var(--mute);box-shadow:4px 4px 10px var(--sh1),-4px -4px 10px var(--sh2)}
+.seg button[aria-pressed=true]{color:var(--txa);box-shadow:inset 3px 3px 7px var(--sh1),inset -3px -3px 7px var(--sh2)}
+.box{background:var(--bg);border-radius:18px;padding:18px;margin-bottom:20px;box-shadow:6px 6px 14px var(--sh1),-6px -6px 14px var(--sh2)}
+.box h2{font-size:18px;line-height:1.25;font-weight:700}.box p{margin:2px 0 12px}
+.big.blue{background:var(--vtt);color:#fff}:root[data-theme=dark] .big.blue{color:#0c1a22}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .big.blue{color:#0c1a22}}
+.big{color:#3a2200}.big:disabled{opacity:.5}.ghost.wide{width:100%;margin-top:12px}
+.wk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:12px}.wk>div{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;color:var(--mute)}
+.wd{width:100%;max-width:46px;height:40px;border-radius:12px;overflow:hidden;display:flex;flex-direction:column;box-shadow:inset 3px 3px 7px var(--sh1),inset -3px -3px 7px var(--sh2)}
+.wd.now{outline:2px solid #e08600;outline-offset:1px}.wd b{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;background:#f5a623;color:#3a2200;font-size:15px;line-height:1}.wd b.v{background:#0079a8;color:#fff;font-size:12px}
+.box .lg{display:flex;flex-wrap:wrap;gap:4px 20px;margin:12px 0 0;font-size:14px;color:var(--mute)}.lg b{color:var(--ink)}
+.lg i{display:inline-block;width:10px;height:10px;border-radius:3px;background:#e08600;margin-right:7px}.lg i.v,.stk i.v{background:var(--vtt)}
+.lr{display:flex;justify-content:space-between;align-items:center;gap:12px}.two{display:flex;gap:10px}
+.rnd{width:44px;height:44px;border:0;border-radius:50%;background:var(--bg);font-size:24px;line-height:1;box-shadow:3px 3px 7px var(--sh1),-3px -3px 7px var(--sh2)}.rnd:disabled{opacity:.3;box-shadow:none}
+.facts{display:flex;flex-wrap:wrap;gap:2px 14px;font-size:14px;color:var(--mute)}.facts b{color:var(--ink)}.big2{margin:10px 0 18px;gap:4px 24px}.big2 b,.box>.facts b{font-size:18px}
+.stk{display:flex;align-items:flex-end;gap:6px;height:124px;border-bottom:1px solid var(--line);margin-top:10px}.stk.tall{height:168px}
+.stk>div{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;color:var(--mute);white-space:nowrap}.stk i{width:22px;max-width:100%;min-height:2px;background:#e08600;border-radius:4px 4px 0 0}.stk i+i{border-radius:0}
+.stl{display:flex;gap:6px;margin-top:4px;font-size:11px;color:var(--mute)}.stl span{flex:1;text-align:center}
+.tot{margin:0;color:var(--mute)}.tot b{display:block;font-size:44px;line-height:1.05;letter-spacing:-.03em;color:var(--ink)}
+.rl{margin-top:22px;display:grid;gap:18px}.ride{display:flex;gap:14px;align-items:center;width:100%;text-align:left;border:0;border-radius:18px;padding:16px;background:var(--bg);box-shadow:6px 6px 14px var(--sh1),-6px -6px 14px var(--sh2)}.ride>span{flex:1}.rt{display:block;font-size:16px}
+.mini{flex:none;width:72px;height:72px}.trk{display:block;width:100%;height:min(64vw,300px)}.pfs{display:block;width:100%;height:26px;margin-top:6px}.pfl{display:block;width:100%;height:92px}
+.box input[type=range]{display:block;width:100%;height:44px;margin:0;accent-color:#f08c00}.box .ends{display:flex;justify-content:space-between;margin:4px 0 0;font-size:12px;color:var(--mute)}
+.st6{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 10px}.st6 b{display:block;font-size:20px;line-height:1.25;letter-spacing:-.02em}.st6 span{font-size:13px;color:var(--mute)}
+.rec{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;text-align:left;border:0;border-top:1px solid var(--line);background:none;padding:10px 0;min-height:56px}.rec b{font-size:18px;white-space:nowrap}.box h2+.rec{border-top:0}.rec small,.fl small{display:block;font-size:13px;color:var(--mute)}
+@media(min-width:792px){header .wrap{padding:0 16px}}
+.fl{padding-top:6px;padding-bottom:6px}.fl label{display:flex;align-items:center;gap:14px;min-height:62px;cursor:pointer}.fl label+label{border-top:1px solid var(--line)}.fl input{width:24px;height:24px;accent-color:var(--vtt)}
+.cd.vt{background:#0079a8;color:#fff;cursor:pointer;box-shadow:3px 3px 7px var(--sh1),-3px -3px 7px var(--sh2)}.cd.vt b{font-size:13px}.cd.on.vt{color:#3a2200;background:linear-gradient(160deg,#f5a623 52%,#0079a8 52%)}.cd.on.vt b+b{color:#fff}
 </style>
 </head>
 <body>
 <header><div class="wrap">
   <div class="top">
-    <div><h1>Muscu maison</h1><p id="sub">Haut du corps · 3 séances + 1 légère</p></div>
+    <div><h1 id="ttl">Fonte &amp; Sentiers</h1><p id="day"></p><p id="sub"></p></div>
     <button id="inst" hidden>Installer sur l'ordinateur</button>
   </div>
-  <nav role="tablist">
-    <button role="tab" data-v="seance" aria-selected="true">Séance</button>
-    <button role="tab" data-v="hist" aria-selected="false">Historique</button>
-    <button role="tab" data-v="prog" aria-selected="false">Progrès</button>
-    <button role="tab" data-v="plan" aria-selected="false">Programme</button>
-  </nav>
 </div></header>
 <main class="wrap" id="main"><p class="muted">Chargement…</p></main>
-<footer><div>Muscu maison · haut du corps, 3 séances + 1 légère · double progression, décharge toutes les 6 semaines</div></footer>
+<nav role="tablist" aria-label="Navigation">
+  <button role="tab" data-v="accueil" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9H4z"/></svg>Accueil</button>
+  <button role="tab" data-v="seance" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 12h8M6 6v12M18 6v12M3 9v6M21 9v6"/></svg>Muscu</button>
+  <button role="tab" data-v="vtt" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="16" r="4"/><circle cx="18" cy="16" r="4"/><path d="M6 16l4-8h6l2 8M10 8l3 8h-7M13 16l3-8M8 6h4M16 8V5h3"/></svg>VTT</button>
+  <button role="tab" data-v="hist" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM4 11h16M8 3v5M16 3v5"/></svg>Calendrier</button>
+</nav>
 <div id="timer" role="timer" aria-live="polite">
   <div class="t" id="tt">0:00</div>
   <div class="bar"><i id="tb"></i></div>
   <button id="tm">−15</button><button id="tp">+15</button><button id="tx" aria-label="Arrêter le minuteur">✕</button>
 </div>
+<input type="file" id="fitf" multiple style="position:fixed;left:-9999px;opacity:0" tabindex="-1" aria-hidden="true">
 <input type="file" id="pf" accept="image/*" style="position:fixed;left:-9999px;opacity:0" tabindex="-1" aria-hidden="true">
 <div id="viewer" role="dialog" aria-label="Image de l'exercice"><div class="vbox"></div></div>
 <div id="modal"><div><p id="mq"></p><div class="acts"><button class="ghost" id="mn">Annuler</button><button class="big" style="width:auto" id="my">Confirmer</button></div></div></div>
@@ -555,8 +596,8 @@ const pid=n=>{let x=0;for(const c of n)x=(x*31+c.charCodeAt(0))|0;return'p_'+(x>
 let PH={},PHG={};
 const unitTxt=e=>e.t==='time'?'s':'reps';
 
-let S={sessions:[],settings:{vars:{},inc:2,start:null,photos:{}},draft:null};
-let view='seance',sel=null,db=null,col=null,store='local',AS=null;
+let S={sessions:[],rides:[],settings:{vars:{},inc:2,start:null,photos:{}},draft:null};
+let view='accueil',sel=null,db=null,col=null,store='local',AS=null;
 
 /* ---------- stockage ---------- */
 const LK='muscu-v1';
@@ -567,7 +608,7 @@ function idb(){return new Promise((ok,ko)=>{const r=indexedDB.open('muscu',1);r.
 async function gifPut(n,v){const d=await idb();return new Promise((ok,ko)=>{const t=d.transaction('gif','readwrite');v==null?t.objectStore('gif').delete(n):t.objectStore('gif').put(v,n);t.oncomplete=ok;t.onerror=()=>ko(t.error)})}
 async function gifLoad(){try{const d=await idb();await new Promise(ok=>{const t=d.transaction('gif').objectStore('gif').openCursor();t.onsuccess=()=>{const c=t.result;if(c){PHG[c.key]=c.value;c.continue()}else ok()};t.onerror=ok});render()}catch(e){}}
 function loadPH(){try{PH=JSON.parse(localStorage.getItem(LK+'-photos'))||{}}catch(e){PH={}}}
-function loadLocal(){try{const j=JSON.parse(localStorage.getItem(LK));if(j)S={...S,...j,settings:{...S.settings,...(j.settings||{})}};if(S.draft&&!(S.draft.entries||[]).every(x=>EX[x.ex]||String(x.ex)[0]==='u'))S.draft=null}catch(e){}}
+function loadLocal(){try{const j=JSON.parse(localStorage.getItem(LK));if(j)S={...S,...j,settings:{...S.settings,...(j.settings||{})}};S.rides=(Array.isArray(S.rides)?S.rides:[]).map(cleanRide).filter(Boolean);if(S.draft&&!(S.draft.entries||[]).every(x=>EX[x.ex]||String(x.ex)[0]==='u'))S.draft=null}catch(e){}}
 let dq={};
 function put(id,data){saveLocal();if(!db)return;clearTimeout(dq[id]);dq[id]=setTimeout(()=>{db.doc(col+'/'+id).set(data).catch(()=>toast('Sauvegarde en ligne impossible, gardée sur cet appareil','warn'))},id==='draft'?800:0)}
 function del(id){saveLocal();if(db)db.doc(col+'/'+id).delete().catch(()=>{})}
@@ -586,24 +627,25 @@ async function connect(){
     let snap=null,err=null;
     for(let k=0;k<3&&!snap;k++){try{const s=await wait(d.collection(col).get(),20000);if(s.docs.length||!(s.metadata&&s.metadata.fromCache))snap=s}catch(e){err=e}}
     if(!snap)throw err||new Error('données non reçues');
-    const ses=[];let set=null,dr=null;PH={};
+    const ses=[],rid2=[];let set=null,dr=null;PH={};
     for(const x of snap.docs){const v=x.data()||{};const id=x.id||v.id;
-      if(v.kind==='photo'){if(typeof v.data==='string'&&v.data.startsWith('data:image/'))PH[v.name]=v.data}else if(id==='settings')set=v;else if(id==='draft')dr=v;else if(v.kind==='session')ses.push({...v,id});}
-    if(!ses.length&&!set&&S.sessions.length){
+      if(v.kind==='photo'){if(typeof v.data==='string'&&v.data.startsWith('data:image/'))PH[v.name]=v.data}else if(id==='settings')set=v;else if(id==='draft')dr=v;else if(v.kind==='session')ses.push({...v,id});else if(v.kind==='ride'){const q=cleanRide({...v,id});if(q)rid2.push(q)}}
+    if(!ses.length&&!set&&!rid2.length&&(S.sessions.length||S.rides.length)){
       for(const s of S.sessions)db.doc(col+'/'+s.id).set(s);
+      for(const q of S.rides)db.doc(col+'/'+q.id).set(q);
       db.doc(col+'/settings').set(S.settings);
       if(S.draft)db.doc(col+'/draft').set(S.draft);
     }else{
-      S.sessions=ses.sort((a,b)=>b.ts-a.ts);
+      S.sessions=ses.sort((a,b)=>b.ts-a.ts);S.rides=rid2;sortRides();
       if(set)S.settings={...S.settings,...set};
       if(dr&&dr.sid&&(dr.entries||[]).every(x=>EX[x.ex]||String(x.ex)[0]==='u'))S.draft=dr;else if(dr&&dr.sid)db.doc(col+'/draft').delete().catch(()=>{});
       saveLocal();
     }
-    status('Haut du corps · 3 séances + 1 légère');
+    status('');
     render();
   }catch(e){
     status('Pas connecté à ton compte ('+(e&&e.message||'erreur')+'). Ouvre ',true);
-    const l=document.createElement('a');l.href='https://claude.ai/artifact/Lt87GRvz9HTRDpAZgSfhpJ';l.target='_blank';l.rel='noopener';l.textContent='le lien de l\'appli';l.style.color='#fff';
+    const l=document.createElement('a');l.href='https://claude.ai/artifact/Lt87GRvz9HTRDpAZgSfhpJ';l.target='_blank';l.rel='noopener';l.textContent='le lien de l\'appli';
     const s=$('#sub'),b=s.querySelector('.retry');s.insertBefore(l,b);s.insertBefore(document.createTextNode(' dans ton navigateur. '),b);
   }finally{connecting=false}
 }
@@ -675,7 +717,7 @@ async function notifyEnd(){
   try{if(!('Notification' in window)||Notification.permission!=='granted')return;
     const o={body:'Repos terminé, série suivante !',tag:'repos',renotify:true,vibrate:[400,150,400,150,400],icon:'icon-192.png'};
     const r=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();
-    if(r)r.showNotification('Muscu maison',o);else new Notification('Muscu maison',o);
+    if(r)r.showNotification('Fonte & Sentiers',o);else new Notification('Fonte & Sentiers',o);
   }catch(e){}
 }
 function startTimer(sec){
@@ -699,12 +741,183 @@ $('#tx').onclick=()=>{clearInterval(T.id);$('#timer').classList.remove('on')};
 function ask(q,yes){$('#mq').textContent=q;$('#modal').classList.add('on');$('#my').onclick=()=>{$('#modal').classList.remove('on');yes()};$('#mn').onclick=()=>$('#modal').classList.remove('on')}
 function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.append(d);setTimeout(()=>d.remove(),2500)}
 
+/* ---------- sorties vélo : lecture des fichiers FIT ---------- */
+/* Renvoie {id,ts,date,...} ; aucune coordonnée GPS n'est gardée, seulement la forme du tracé. */
+function parseFit(buf){
+  const d=new DataView(buf),N=buf.byteLength,bad=m=>{throw new Error(m)};
+  if(N<14||d.getUint32(8,true)!==0x5449462e)bad('ce n\'est pas un fichier FIT');
+  let p=d.getUint8(0);const end=p+d.getUint32(4,true);if(end>N)bad('fichier incomplet');
+  const defs={},recs=[];let ses=null,ts=0;
+  // type FIT : [taille, lecture, valeur « absente »]
+  const TY={0:[1,o=>d.getUint8(o),255],1:[1,o=>d.getInt8(o),127],2:[1,o=>d.getUint8(o),255],3:[2,(o,l)=>d.getInt16(o,l),32767],4:[2,(o,l)=>d.getUint16(o,l),65535],5:[4,(o,l)=>d.getInt32(o,l),2147483647],6:[4,(o,l)=>d.getUint32(o,l),4294967295],10:[1,o=>d.getUint8(o),0],11:[2,(o,l)=>d.getUint16(o,l),0],12:[4,(o,l)=>d.getUint32(o,l),0]};
+  while(p<end){
+    const h=d.getUint8(p++),comp=h&0x80,loc=comp?(h>>5)&3:h&15;
+    if(!comp&&h&0x40){
+      const le=d.getUint8(p+1)===0,num=d.getUint16(p+2,le),n=d.getUint8(p+4),f=[];p+=5;
+      for(let i=0;i<n;i++,p+=3)f.push([d.getUint8(p),d.getUint8(p+1),d.getUint8(p+2)&31]);
+      let dev=0;if(h&0x20){const k=d.getUint8(p++);for(let i=0;i<k;i++,p+=3)dev+=d.getUint8(p+1)}
+      defs[loc]={num,le,f,dev};continue;
+    }
+    const D=defs[loc];if(!D)bad('fichier abîmé');
+    const keep=D.num===20||D.num===18,v={};
+    for(const[id,size,t]of D.f){const T=TY[t];if(T&&T[0]===size&&(keep||id===253)){const x=T[1](p,D.le);if(x!==T[2])v[id]=x}p+=size}
+    p+=D.dev;
+    if(v[253]!==undefined)ts=v[253];else if(comp){const o=h&31;ts+=(o-(ts&31)+32)%32;v[253]=ts}
+    if(D.num===20)recs.push(v);else if(D.num===18&&!ses)ses=v;
+  }
+  return fitRide(ses||{},recs);
+}
+function fitRide(s,recs){
+  const R=recs.map(v=>({t:v[253],d:v[5]===undefined?null:v[5]/100,a:v[78]!==undefined?v[78]/5-500:v[2]!==undefined?v[2]/5-500:null,v:v[73]!==undefined?v[73]/1000:v[6]!==undefined?v[6]/1000:null,la:v[0],lo:v[1],c:v[13]})).filter(r=>r.t!==undefined);
+  const M=R.filter(r=>r.d!==null),t0=s[2]??(R[0]&&R[0].t),D=s[9]!==undefined?s[9]/100:M.length?M[M.length-1].d:0;
+  if(t0===undefined||D<100)throw new Error('aucune sortie dans ce fichier');
+  const km={};let mv=0,up=0,ref=null;
+  // un trou entre deux points est une pause : il compte pour un intervalle normal
+  const gaps=M.slice(1).map((r,i)=>r.t-M[i].t).filter(x=>x>0).sort((a,b)=>a-b),md=gaps[gaps.length>>1]||1;
+  for(let i=1;i<M.length;i++){const g=M[i].t-M[i-1].t,dt=g>2*md?md:g;if(dt>0){mv+=dt;const k=Math.floor(M[i].d/1000);km[k]=(km[k]||0)+dt}}
+  for(const r of R)if(r.a!==null){if(ref===null||r.a<ref)ref=r.a;else if(r.a-ref>=3){up+=r.a-ref;ref=r.a}}
+  const mov=s[8]!==undefined?s[8]/1000:mv,el=s[7]!==undefined?s[7]/1000:R[R.length-1].t-t0;
+  const sp=[];for(let k=0;k<Math.floor(D/1000);k++)sp.push(km[k]?r1(3600/km[k]):0);
+  // altitude moyenne de 120 tranches égales
+  const A=M.filter(r=>r.a!==null),sum=Array(120).fill(0),cnt=Array(120).fill(0);
+  for(const r of A){const i=Math.min(119,Math.floor(r.d/D*120));sum[i]+=r.a;cnt[i]++}
+  let prof=[];if(A.length){let last=A[0].a;prof=sum.map((x,i)=>{if(cnt[i])last=x/cnt[i];return r1(last)})}
+  // forme du tracé, ramenée dans un carré de 100, un point tous les 1/240 du parcours
+  const G=M.filter(r=>r.la!==undefined&&r.lo!==undefined);let path=[];
+  if(G.length>20){
+    const q=Math.cos(G[0].la*Math.PI/2**31),P=[];let j=0;
+    for(let i=0;i<=240;i++){const t=i/240*D;while(j<G.length-1&&G[j].d<t)j++;P.push([(G[j].lo-G[0].lo)*q,-G[j].la])}
+    const X=P.map(a=>a[0]),Y=P.map(a=>a[1]),x0=Math.min(...X),y0=Math.min(...Y),w=Math.max(...X)-x0,h=Math.max(...Y)-y0,k=Math.max(w,h);
+    if(k>0)path=P.flatMap(a=>[r1((a[0]-x0+(k-w)/2)/k*100),r1((a[1]-y0+(k-h)/2)/k*100)]);
+  }
+  const mx=(a,b)=>a>b?a:b,al=A.map(r=>r.a),tc=R.filter(r=>r.c!==undefined).map(r=>r.c),vm=R.reduce((m,r)=>mx(m,r.v||0),0);
+  const av=s[124]??s[14],xv=s[125]??s[15],st=new Date((t0+631065600)*1000),z=n=>String(n).padStart(2,'0');
+  return cleanRide({id:'v'+(t0+631065600),ts:st.getTime(),date:st.getFullYear()+'-'+z(st.getMonth()+1)+'-'+z(st.getDate()),h:z(st.getHours())+':'+z(st.getMinutes()),type:'VTT',
+    km:D/1000,mov,el,up:s[22]??up,avg:av!==undefined?av*3.6/1000:D/mov*3.6,max:xv!==undefined?xv*3.6/1000:vm*3.6,kcal:s[11]??null,temp:s[57]??(tc.length?tc.reduce((a,b)=>a+b,0)/tc.length:null),
+    lo:al.length?al.reduce((a,b)=>a<b?a:b):null,hi:al.length?al.reduce(mx):null,prof,sp,path});
+}
+const r1=x=>Math.round(x*10)/10;
+/* ne garde que des valeurs sûres (fichiers importés compris) ; null si la sortie est inutilisable */
+function cleanRide(r){
+  if(!r||!/^v\d{6,12}$/.test(r.id||'')||!/^\d{4}-\d\d-\d\d$/.test(r.date||''))return null;
+  const n=(x,k=0)=>x===null||x===undefined||!isFinite(+x)?null:Math.round(+x*10**k)/10**k,arr=(a,m)=>Array.isArray(a)?a.slice(0,m).map(x=>n(x,1)||0):[];
+  const o={kind:'ride',id:r.id,ts:n(r.ts)||0,date:r.date,h:/^\d\d:\d\d$/.test(r.h||'')?r.h:'',type:r.type==='Route'?'Route':'VTT',km:n(r.km,3)||0,mov:n(r.mov)||0,el:n(r.el)||0,up:n(r.up),avg:n(r.avg,1)||0,max:n(r.max,1)||0,kcal:n(r.kcal),temp:n(r.temp),lo:n(r.lo),hi:n(r.hi),prof:arr(r.prof,120),sp:arr(r.sp,1000),path:arr(r.path,482)};
+  return o.km>0?o:null;
+}
+
+/* ---------- sorties vélo : écrans ---------- */
+let rid=null,rpos=60,vm=0,found=null;
+const fr=(x,n=0)=>(+x||0).toLocaleString('fr-FR',{minimumFractionDigits:n,maximumFractionDigits:n});
+const hm=s=>fmtDur(s*1000),hh=h=>h?h.replace(/^0/,'').replace(':',' h '):'';
+const longD=s=>{const t=pd(s).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});return t[0].toUpperCase()+t.slice(1)};
+const midD=s=>{const t=fdate(s);return t[0].toUpperCase()+t.slice(1)};
+const vLab=L=>L.every(r=>r.type==='Route')?'Route':'VTT';
+const shortD=s=>pd(s).getDate()+'/'+(pd(s).getMonth()+1);
+const addD=(s,n)=>{const d=pd(s);d.setDate(d.getDate()+n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const monday=s=>addD(s,-((pd(s).getDay()+6)%7));
+const plur=(n,a,b)=>n+' '+(n>1?b||a+'s':a);
+const sortRides=()=>S.rides.sort((a,b)=>b.ts-a.ts);
+const trace=r=>{let d='';for(let i=0;i+1<r.path.length;i+=2)d+=(i?'L':'M')+r.path[i]+' '+r.path[i+1];return d};
+const track=(r,c,w=4)=>r.path.length?`<svg class="${c}" viewBox="-6 -6 112 112" aria-hidden="true"><path d="${trace(r)}" fill="none" stroke="var(--vtt)" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"/>${c==='trk'?'<circle id="rdot" r="3.4" fill="#f08c00" stroke="var(--bg)" stroke-width="1.2"/>':''}</svg>`:'';
+/* profil : échelle d'au moins 60 m, pour ne pas transformer un faux plat en montagne */
+function profile(r,line){
+  if(!r.prof.length)return'';
+  const a=Math.min(...r.prof),b=Math.max(...r.prof),s=Math.max(60,b-a),l=r.prof.map((y,i)=>(i?'L':'M')+(i/(r.prof.length-1)*300).toFixed(1)+' '+(84-(y-a)/s*78).toFixed(1)).join('');
+  return`<svg class="${line?'pfl':'pfs'}" viewBox="0 0 300 90" preserveAspectRatio="none" aria-hidden="true"><path d="${l}L300 90L0 90Z" fill="var(--vtt)" fill-opacity=".25"/>${line?`<path d="${l}" fill="none" stroke="var(--vtt)" stroke-width="2" vector-effect="non-scaling-stroke"/><path id="rcur" stroke="#f08c00" stroke-width="2" vector-effect="non-scaling-stroke"/>`:''}</svg>`;
+}
+const rideFacts=r=>`<span class="facts"><span><b>${fr(r.km,1)}</b> km</span><span><b>${hm(r.mov)}</b></span>${r.up===null?'':`<span><b>${fr(r.up)}</b> m D+</span>`}</span>`;
+const rideCard=r=>`<button class="ride" data-ride="${r.id}">${track(r,'mini')}<span><b class="rt">${midD(r.date)}${r.type==='Route'?' · Route':''}</b>${rideFacts(r)}${profile(r)}</span></button>`;
+const seg=(a,on)=>`<div class="seg">${a.map(([v,l])=>`<button data-go="${v}" aria-pressed="${v===on}">${l}</button>`).join('')}</div>`;
+const addRides='<button class="big blue" id="fitb">Ajouter des sorties</button>';
+
+function vHome(){
+  const now=today(),mon=monday(now),d=S.draft,doneNow=S.sessions.some(s=>s.date===now);
+  const wk=[...Array(7)].map((_,i)=>addD(mon,i)),inW=x=>x.date>=mon&&x.date<=wk[6],ws=S.sessions.filter(inW),wr=S.rides.filter(inW);
+  let h=`<section class="box"><h2>Cette semaine</h2><div class="wk">${wk.map((k,i)=>{
+    const s=ws.filter(x=>x.date===k),r=wr.filter(x=>x.date===k);
+    return`<div><span>${'LMMJVSD'[i]}</span><span class="wd${k===now?' now':''}" role="img" aria-label="${longD(k)} : ${[...s.map(x=>'séance '+x.sid),...r.map(()=>'sortie vélo')].join(', ')||'rien'}">${s.length?`<b>${s.map(x=>esc(x.sid)).join('')}</b>`:''}${r.length?`<b class="v">${vLab(r)}</b>`:''}</span></div>`}).join('')}</div>
+    <p class="lg"><span><i></i><b>${plur(ws.length,'séance')}</b> ${ws.some(mus)?hm(ws.reduce((t,s)=>t+mus(s),0)):''}</span><span><i class="v"></i><b>${plur(wr.length,'sortie')}</b> ${wr.length?fr(wr.reduce((t,r)=>t+r.km,0),1)+' km':''}</span></p></section>`;
+  const last=S.sessions[0],sid=d?d.sid:doneNow?({A:'B',B:'C',C:'D',D:'A',K:'D'}[last.sid]||'A'):suggestSid(),p=P[sid],wd=new Date().getDay();
+  h+=`<section class="box"><h2>${p.name}, ${esc(p.kind.toLowerCase())}</h2><p class="muted">${d?'En cours, commencée '+fdate(d.date):plur(p.ex.length,'exercice')+(!doneNow&&p.day===wd&&!p.when?', prévue aujourd\'hui':', prochaine séance')}</p><button class="big" ${d||!p.ex.length?'data-go="seance"':`data-start="${sid}"`}>${d?'Reprendre la séance':p.ex.length?'Commencer la séance':'Voir la séance'}</button></section>`;
+  const r=S.rides[0];
+  h+=r?`<section class="box"><div class="lr"><div><h2>Dernière sortie ${r.type==='Route'?'route':'VTT'}</h2><p class="muted">${longD(r.date)}</p></div>${track(r,'mini')}</div>${rideFacts(r)}<button class="ghost wide" data-ride="${r.id}">Voir la sortie</button></section>`
+    :`<section class="box"><h2>Sorties VTT</h2><p class="muted">Ajoute les fichiers FIT de ton compteur pour les retrouver ici.</p>${addRides}</section>`;
+  const W=[...Array(8)].map((_,i)=>addD(mon,-7*(7-i))).map(k=>{const e=addD(k,6),t=x=>x.date>=k&&x.date<=e;return{k,m:S.sessions.filter(t).reduce((a,s)=>a+mus(s),0),v:S.rides.filter(t).reduce((a,x)=>a+x.mov,0)}});
+  const mx=Math.max(...W.map(w=>w.m+w.v));
+  if(mx)h+=`<section class="box"><h2>Temps d'effort par semaine</h2><p class="lg"><span><i></i>Muscu</span><span><i class="v"></i>VTT</span></p><div class="stk">${W.map(w=>{const t=Math.round((w.m+w.v)/60);return`<div><span>${t?Math.floor(t/60)+'h'+String(t%60).padStart(2,'0'):'0'}</span>${w.v?`<i class="v" style="height:${w.v/mx*96}px"></i>`:''}${w.m?`<i style="height:${w.m/mx*96}px"></i>`:''}</div>`}).join('')}</div><div class="stl">${W.map(w=>`<span>${shortD(w.k)}</span>`).join('')}</div></section>`;
+  return h;
+}
+/* durée d'une séance en secondes ; au-delà de 4 h, c'est une séance oubliée ouverte : on l'ignore */
+const mus=s=>s.dur>0&&s.dur<=144e5?s.dur/1000:0;
+
+function vRides(){
+  let h=seg([['vtt','Sorties'],['vprog','Progrès']],'vtt');
+  if(!S.rides.length)return h+`<p class="empty">Aucune sortie pour l'instant.<br>Exporte une sortie depuis l'application de ton compteur, puis ajoute le fichier FIT ici.</p>${addRides}`;
+  const R=S.rides,sum=k=>R.reduce((t,r)=>t+(r[k]||0),0);
+  return h+`<p class="tot"><b>${fr(sum('km'))} km</b><span>en ${plur(R.length,'sortie')} depuis le ${pd(R[R.length-1].date).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:R[R.length-1].date.slice(0,4)===today().slice(0,4)?undefined:'numeric'})}</span></p>
+  <p class="facts big2"><span><b>${hm(sum('mov'))}</b> de selle</span><span><b>${fr(sum('up'))}</b> m D+</span></p>${addRides}<div class="rl">${R.map(rideCard).join('')}</div>`;
+}
+const MES=[['Distance','km',r=>r.km,1],['Vitesse','km/h',r=>r.avg,1],['Montée','m',r=>r.up,0],['Durée','',r=>r.mov,0]];
+function vRideProg(){
+  let h=seg([['vtt','Sorties'],['vprog','Progrès']],'vprog');
+  if(!S.rides.length)return h+'<p class="empty">Ajoute une première sortie pour voir tes progrès.</p>'+addRides;
+  const[t,u,f,n]=MES[vm],all=[...S.rides].reverse().filter(r=>f(r)!==null),L=all.slice(-10),mx=Math.max(...L.map(f),1),show=x=>vm===3?hm(x):fr(x,n);
+  h+=`<div class="chips">${MES.map((m,i)=>`<button data-mes="${i}" aria-pressed="${i===vm}">${m[0]}</button>`).join('')}</div>`;
+  if(L.length)h+=`<section class="box"><h2>${t} par sortie</h2><p class="muted">En moyenne ${show(all.reduce((a,r)=>a+f(r),0)/all.length)} ${u}${all.length>10?' · 10 dernières sorties affichées':''}</p><div class="stk tall">${L.map(r=>`<div><span>${vm===3?show(f(r)).replace(/ /g,'').replace('min',"'"):show(f(r))}</span><i class="v" style="height:${f(r)/mx*138}px"></i></div>`).join('')}</div><div class="stl">${L.map(r=>`<span>${shortD(r.date)}</span>`).join('')}</div></section>`;
+  const best=k=>S.rides.reduce((a,r)=>(r[k]??-1)>(a[k]??-1)?r:a);
+  h+=`<section class="box"><h2>Tes records</h2>${[['Plus longue sortie','km',r=>fr(r.km,1)+' km'],['Meilleure moyenne','avg',r=>fr(r.avg,1)+' km/h'],['Vitesse maximum','max',r=>fr(r.max,1)+' km/h'],['Plus de montée','up',r=>fr(r.up)+' m']].map(([l,k,g])=>{const r=best(k);return r[k]===null?'':`<button class="rec" data-ride="${r.id}"><span>${l}<small>${pd(r.date).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'})}</small></span><b>${g(r)}</b></button>`}).join('')}</section>`;
+  return h;
+}
+function vRide(){
+  const i=S.rides.findIndex(r=>r.id===rid),r=S.rides[i];if(!r){view='vtt';return vRides()}
+  const nx=S.rides[i-1],pv=S.rides[i+1],stop=r.el-r.mov,top=Math.max(...r.sp,0),kt=r.sp.indexOf(top),w=300/(r.sp.length||1);
+  const nav=(x,l,c)=>`<button class="rnd" ${x?`data-ride="${x.id}"`:'disabled'} aria-label="${l}">${c}</button>`;
+  let h=`<div class="lr"><button class="ghost" data-go="vtt">Toutes les sorties</button><span class="two">${nav(pv,'Sortie précédente','‹')}${nav(nx,'Sortie suivante','›')}</span></div>
+  <p class="muted" style="margin:14px 0">${[r.h?'Départ à '+hh(r.h):'',stop>=60?hm(stop)+' à l\'arrêt':'',r.temp===null?'':r.temp+' °C'].filter(Boolean).join(', ')}</p>`;
+  if(r.path.length)h+=`<section class="box">${track(r,'trk',1.8)}</section>`;
+  if(r.prof.length)h+=`<section class="box"><h2>Altitude</h2><p class="muted" id="rread"></p>${profile(r,true)}<input type="range" id="rr" min="0" max="119" value="${rpos}" aria-label="Position sur le parcours"><p class="ends"><span>De ${fr(r.lo)} à ${fr(r.hi)} m</span><span>${fr(r.km,1)} km</span></p></section>`;
+  h+=`<section class="box st6">${[[fr(r.km,1)+' km','distance'],[hm(r.mov),'en roulant'],r.up===null?0:[fr(r.up)+' m','de montée'],[fr(r.avg,1),'km/h en moyenne'],[fr(r.max,1),'km/h maximum'],r.kcal===null?0:[fr(r.kcal),'kcal']].filter(Boolean).map(a=>`<div><b>${a[0]}</b><span>${a[1]}</span></div>`).join('')}</section>`;
+  if(r.sp.length>1)h+=`<section class="box"><h2>Vitesse à chaque kilomètre</h2><p class="muted">Le plus rapide : km ${kt+1}, à ${fr(top,1)} km/h</p><svg class="pfl" viewBox="0 0 300 90" preserveAspectRatio="none" role="img" aria-label="Vitesse moyenne de chaque kilomètre">${r.sp.map((v,k)=>`<rect x="${(k*w).toFixed(1)}" y="${(90-v/top*86).toFixed(1)}" width="${(w*.84).toFixed(1)}" height="${(v/top*86).toFixed(1)}" fill="${k===kt?'#f08c00':'var(--vtt)'}"/>`).join('')}</svg><p class="ends"><span>km 1</span><span>km ${r.sp.length}</span></p></section>`;
+  return h+`<div class="row"><label for="rtype">Type de sortie</label><select id="rtype" class="addto" style="width:auto">${['VTT','Route'].map(x=>`<option${x===r.type?' selected':''}>${x}</option>`).join('')}</select></div><button class="ghost" data-rdel="${r.id}">Supprimer cette sortie</button>`;
+}
+/* déplace le repère sur le tracé et le profil sans redessiner l'écran */
+function ridePos(){
+  const r=S.rides.find(x=>x.id===rid);if(view!=='sortie'||!r||!r.prof.length)return;
+  const q=rpos/119,km=q*r.km,v=r.sp[Math.min(r.sp.length-1,Math.floor(km))],dot=$('#rdot');
+  $('#rread').innerHTML=`Km ${fr(km,1)} : <b>${fr(r.prof[rpos]??0)} m</b>${v?', '+fr(v,1)+' km/h':''}`;
+  $('#rcur').setAttribute('d','M'+q*300+' 0V90');
+  if(dot){const k=Math.round(q*(r.path.length/2-1))*2;dot.setAttribute('cx',r.path[k]);dot.setAttribute('cy',r.path[k+1])}
+}
+function vImport(){
+  const F=found||{n:[],dup:0,bad:[]},k=F.n.filter(x=>x.on).length;
+  let h=`<button class="ghost" data-go="vtt">Annuler</button><p class="muted" style="margin:14px 0">${F.n.length?'Lues dans les fichiers FIT de ton compteur.':'Rien de nouveau à ajouter.'}${F.dup?' '+plur(F.dup,'sortie déjà enregistrée','sorties déjà enregistrées')+', ignorée'+(F.dup>1?'s':'')+'.':''}</p>`;
+  if(F.bad.length)h+=`<div class="tip warn"><b>${plur(F.bad.length,'fichier non lu','fichiers non lus')} :</b> ${F.bad.map(b=>esc(b)).join(' ; ')}</div>`;
+  if(!F.n.length)return h;
+  return h+`<section class="box fl">${F.n.map((x,i)=>`<label><input type="checkbox" data-fit="${i}"${x.on?' checked':''}><span><b>${midD(x.r.date)}</b><small>${fr(x.r.km,1)} km, ${hm(x.r.mov)}</small></span></label>`).join('')}</section>
+  <div class="row"><label for="ftype">Type de sortie</label><select id="ftype" class="addto" style="width:auto"><option>VTT</option><option${F.type==='Route'?' selected':''}>Route</option></select></div>
+  <button class="big blue" id="fitok"${k?'':' disabled'}>${k?'Ajouter '+plur(k,'sortie'):'Aucune sortie choisie'}</button>`;
+}
+async function readFits(files){
+  const F={n:[],dup:0,bad:[],type:'VTT'},have=new Set(S.rides.map(r=>r.id));
+  for(const f of files){
+    try{const r=parseFit(await f.arrayBuffer());if(!r)throw new Error('sortie illisible');if(have.has(r.id)){F.dup++;continue}have.add(r.id);F.n.push({r,on:true})}
+    catch(e){F.bad.push(f.name+' ('+(e instanceof RangeError?'fichier abîmé':e.message||'illisible')+')')}
+  }
+  F.n.sort((a,b)=>b.r.ts-a.r.ts);found=F;view='vimport';render();scrollTo(0,0);
+}
+function saveRides(){
+  const add=found.n.filter(x=>x.on).map(x=>({...x.r,type:found.type}));
+  S.rides.push(...add);sortRides();saveLocal();for(const r of add)put(r.id,r);
+  found=null;view='vtt';render();scrollTo(0,0);toast(plur(add.length,'sortie ajoutée','sorties ajoutées'));
+}
+
 /* ---------- vues ---------- */
+const MU=[['seance','Séance'],['prog','Progrès'],['plan','Programme']];
 function vSeance(){
   const d=S.draft;
   const sid=d?d.sid:(sel||suggestSid());
   const w=weekInfo(today()),dow=new Date().getDay();
-  const isDay=[1,3,5].includes(dow);
+  const isDay=[1,3,5,6].includes(dow);
   let h=`<div class="pick">${['A','B','C','D','K'].map(k=>`<button data-pick="${k}" aria-pressed="${k===sid}"><b>${k}</b><span>${P[k].kind}<br>${P[k].when||DAYS[P[k].day]}</span></button>`).join('')}</div>`;
   if(w.deload)h+=`<div class="banner deload"><b>Semaine ${w.n} : décharge.</b> Mêmes exercices, moitié moins de séries. C'est le bon moment pour changer de variantes.</div>`;
   else if(S.settings.start)h+=`<div class="banner">Semaine ${w.n} · prochaine décharge en semaine ${Math.ceil(w.n/6)*6}.${isDay?'':' Pas de séance prévue aujourd\'hui, voici la suivante.'}</div>`;
@@ -742,20 +955,22 @@ const ymAdd=(m,n)=>{const[a,b]=m.split('-').map(Number),d=new Date(a,b-1+n,1);re
 function calendar(m){
   const[a,b]=m.split('-').map(Number),first=new Date(a,b-1,1),n=new Date(a,b,0).getDate(),pad=(first.getDay()+6)%7,by={},now=today();
   for(const s of S.sessions)if(s.date.startsWith(m))(by[s.date]=by[s.date]||[]).push(s);
-  const min=S.sessions.reduce((x,s)=>s.date<x?s.date:x,now).slice(0,7),max=S.sessions.reduce((x,s)=>s.date>x?s.date:x,now).slice(0,7);
+  const rd={},all=[...S.sessions,...S.rides];for(const q of S.rides)if(q.date.startsWith(m))(rd[q.date]=rd[q.date]||[]).push(q);
+  const min=all.reduce((x,s)=>s.date<x?s.date:x,now).slice(0,7),max=all.reduce((x,s)=>s.date>x?s.date:x,now).slice(0,7);
   let h=`<div class="cal"><div class="calh"><button data-cal="-1" aria-label="Mois précédent"${m<=min?' disabled':''}>‹</button><h2 aria-live="polite">${first.toLocaleDateString('fr-FR',{month:'long',year:'numeric'})}</h2><button data-cal="1" aria-label="Mois suivant"${m>=max?' disabled':''}>›</button></div>
   <div class="calg">${['lun','mar','mer','jeu','ven','sam','dim'].map(x=>`<span class="cald">${x}</span>`).join('')}${'<span></span>'.repeat(pad)}`;
   for(let d=1;d<=n;d++){
     const k=m+'-'+String(d).padStart(2,'0'),L=(by[k]||[]).slice().reverse(),c=k===now?' now':'';
-    h+=L.length?`<button class="cd on${c}" data-day="${k}" aria-pressed="${k===calD}" aria-label="${fdate(k)} : ${L.map(s=>esc(P[s.sid]?.name||s.sid)).join(', ')}"><small>${d}</small><b>${L.map(s=>esc(s.sid)).join(' ')}</b>${L.some(s=>(s.prs||[]).length)?'<i></i>':''}</button>`:`<span class="cd${c}"><small>${d}</small></span>`;
+    const V=rd[k]||[];
+    h+=L.length||V.length?`<button class="cd${L.length?' on':''}${V.length?' vt':''}${c}" data-day="${k}" aria-pressed="${k===calD}" aria-label="${fdate(k)} : ${[...L.map(s=>esc(P[s.sid]?.name||s.sid)),...V.map(()=>'sortie vélo')].join(', ')}"><small>${d}</small>${L.length?`<b>${L.map(s=>esc(s.sid)).join(' ')}</b>`:''}${V.length?`<b>${vLab(V)}</b>`:''}${L.some(s=>(s.prs||[]).length)?'<i></i>':''}</button>`:`<span class="cd${c}"><small>${d}</small></span>`;
   }
   return h+'</div></div>';
 }
 function vHist(){
-  if(!S.sessions.length)return'<p class="empty">Aucune séance enregistrée pour l\'instant.</p>';
+  if(!S.sessions.length&&!S.rides.length)return'<p class="empty">Aucune séance ni sortie enregistrée pour l\'instant.</p>';
   if(!calM)calM=today().slice(0,7);
-  const list=S.sessions.filter(s=>calD?s.date===calD:s.date.startsWith(calM));
-  return`<p class="muted">${S.sessions.length} séance${S.sessions.length>1?'s':''} · sauvegardées sur ce téléphone</p>`+calendar(calM)+(calD?`<div class="calt"><h2>${pd(calD).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})}</h2><button class="ghost" data-day="">Tout le mois</button></div>`:list.length?`<div class="calt"><h2>${list.length} séance${list.length>1?'s':''} ce mois</h2></div>`:'<p class="empty">Aucune séance ce mois-ci.</p>')+list.map(s=>{
+  const inC=s=>calD?s.date===calD:s.date.startsWith(calM),list=S.sessions.filter(inC),rides=S.rides.filter(inC);
+  return`<p class="muted">${plur(S.sessions.length,'séance')} et ${plur(S.rides.length,'sortie')} · sauvegardées sur ce téléphone</p>`+calendar(calM)+(calD?`<div class="calt"><h2>${pd(calD).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})}</h2><button class="ghost" data-day="">Tout le mois</button></div>`:list.length||rides.length?`<div class="calt"><h2>${[list.length?plur(list.length,'séance'):'',rides.length?plur(rides.length,'sortie'):''].filter(Boolean).join(' et ')} ce mois</h2></div>`:'<p class="empty">Rien ce mois-ci.</p>')+(rides.length?`<div class="rl" style="margin:0 0 18px">${rides.map(rideCard).join('')}</div>`:'')+list.map(s=>{
     const vol=(s.entries||[]).reduce((t,e)=>t+e.reps.reduce((a,b)=>a+(b||0),0),0);
     return`<details class="hist"${calD&&list.length===1?' open':''}><summary><span><b>${esc(P[s.sid]?.name||s.sid)}</b> · ${fdate(s.date)}${s.deload?' · décharge':''}${(s.prs||[]).length?' <span class="pr">Record</span>':''}</span><span class="muted">${s.dur?fmtDur(s.dur)+' · ':''}${vol} reps</span></summary>
     <table><tr><th>Exercice</th><th>Charge</th><th>Séries</th></tr>${(s.entries||[]).map(e=>{const x=EX[e.ex]||OLDEX[e.ex]||(S.settings.oldcustom||[]).find(c=>c&&c.id===e.ex);return`<tr><td>${esc(x&&x.v[e.vi??0]?x.v[e.vi??0]:'Exercice retiré')}</td><td>${e.load?esc(e.load)+' kg':'–'}</td><td>${e.reps.map(r=>r??'–').join(' / ')}</td></tr>`}).join('')}</table>
@@ -826,9 +1041,13 @@ function vPlan(){
 }
 function render(){
   applyCustom();noPain();
-  document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===view));
   const m=$('#main');
-  m.innerHTML=view==='seance'?vSeance():view==='hist'?vHist():view==='prog'?vProg():vPlan();
+  m.innerHTML=({accueil:vHome,vtt:vRides,vprog:vRideProg,sortie:vRide,vimport:vImport,hist:vHist}[view]||(()=>seg(MU,view)+(view==='seance'?vSeance():view==='prog'?vProg():vPlan())))();
+  const G={accueil:'accueil',seance:'seance',prog:'seance',plan:'seance',hist:'hist'}[view]||'vtt',q=view==='sortie'&&S.rides.find(x=>x.id===rid);
+  document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===G));
+  $('#ttl').textContent=q?longD(q.date):view==='vimport'?(found&&found.n.length?plur(found.n.length,'sortie trouvée','sorties trouvées'):'Aucune nouvelle sortie'):{accueil:'Fonte & Sentiers',seance:'Muscu',vtt:'VTT',hist:'Calendrier'}[G];
+  $('#day').textContent=view==='accueil'?longD(today()):'';
+  ridePos();
 }
 
 /* ---------- événements ---------- */
@@ -837,6 +1056,13 @@ const M=$('#main');
 M.addEventListener('click',ev=>{
   const pv=!ev.target.closest('button')&&ev.target.closest('[data-view]');if(pv){viewer(pv.dataset.view,pv.dataset.ex,+pv.dataset.vi);return}
   const t=ev.target.closest('button');if(!t)return;
+  if(t.dataset.go){view=t.dataset.go;render();scrollTo(0,0);return}
+  if(t.dataset.ride){rid=t.dataset.ride;rpos=60;view='sortie';render();scrollTo(0,0);return}
+  if(t.dataset.mes){vm=+t.dataset.mes;const y=scrollY;render();scrollTo(0,y);return}
+  if(t.id==='fitb'){$('#fitf').value='';$('#fitf').click();return}
+  if(t.id==='fitok'){saveRides();return}
+  if(t.dataset.rdel){const id=t.dataset.rdel;ask('Supprimer cette sortie ?',()=>{S.rides=S.rides.filter(r=>r.id!==id);del(id);view='vtt';render();scrollTo(0,0)});return}
+  if(t.dataset.start)view='seance';
   if(t.dataset.photo!==undefined){pend=t.dataset.photo;$('#pf').value='';$('#pf').click();return}
   if(t.dataset.unphoto!==undefined){const n=t.dataset.unphoto;ask('Retirer ta photo et revenir au dessin pour « '+n+' » ?',()=>{delete PH[n];savePH();if(PHG[n]){delete PHG[n];gifPut(n,null).catch(()=>{})}const y=scrollY;render();scrollTo(0,y)});return}
   const d=S.draft,card=t.closest('.ex'),en=card&&d?d.entries[+card.dataset.i]:null;
@@ -857,18 +1083,22 @@ M.addEventListener('click',ev=>{
   if(t.id==='cancel'){ask('Abandonner cette séance ? Ce que tu as saisi sera effacé.',()=>{S.draft=null;del('draft');render()});return}
   if(t.dataset.cal){calM=ymAdd(calM,+t.dataset.cal);calD=null;const y=scrollY;render();scrollTo(0,y);return}
   if(t.dataset.day!==undefined){calD=t.dataset.day&&t.dataset.day!==calD?t.dataset.day:null;const y=scrollY;render();scrollTo(0,y);return}
-  if(t.dataset.del){const id=t.dataset.del;ask('Supprimer cette séance de l\'historique ?',()=>{S.sessions=S.sessions.filter(s=>s.id!==id);del(id);if(calD&&!S.sessions.some(s=>s.date===calD))calD=null;render()});return}
+  if(t.dataset.del){const id=t.dataset.del;ask('Supprimer cette séance de l\'historique ?',()=>{S.sessions=S.sessions.filter(s=>s.id!==id);del(id);if(calD&&![...S.sessions,...S.rides].some(s=>s.date===calD))calD=null;render()});return}
   if(t.dataset.rs){const k=t.dataset.k,v=Math.min(600,Math.max(15,P[k].rest+(+t.dataset.rs)));S.settings.rest={...(S.settings.rest||{}),[k]:v};put('settings',S.settings);applyCustom();$('#rs'+k).textContent=fmtRest(v);return}
   if(t.dataset.inc){S.settings.inc=Math.max(0.5,(+S.settings.inc||2)+(+t.dataset.inc));put('settings',S.settings);$('#inc').value=S.settings.inc;return}
 });
 M.addEventListener('input',ev=>{
   const t=ev.target,d=S.draft,card=t.closest('.ex'),en=card&&d?d.entries[+card.dataset.i]:null;
+  if(t.id==='rr'){rpos=+t.value;ridePos();return}
   if(t.dataset.rep!==undefined&&en){en.reps[+t.dataset.rep]=t.value===''?null:+t.value;put('draft',d)}
   else if(t.dataset.load!==undefined&&en){en.load=+t.value||0;put('draft',d)}
   else if(t.id==='note'&&d){d.note=t.value;put('draft',d)}
 });
 M.addEventListener('change',ev=>{
   const t=ev.target;
+  if(t.dataset.fit){found.n[+t.dataset.fit].on=t.checked;const y=scrollY;render();scrollTo(0,y);return}
+  if(t.id==='ftype'){found.type=t.value;return}
+  if(t.id==='rtype'){const r=S.rides.find(x=>x.id===rid);if(r){r.type=t.value;put(r.id,r);toast('Type enregistré : '+r.type)}return}
   if(t.id==='pe'){pe=t.value;render()}
   if(t.dataset.rg){const id=t.dataset.id,e=EX[id];if(!e)return;const v=Math.min(300,Math.round(+t.value)||0);
     if(v<1){t.value=e[t.dataset.rg];return}
@@ -883,6 +1113,7 @@ M.addEventListener('change',ev=>{
   if(t.id==='st'){S.settings.start=t.value||null;put('settings',S.settings)}
 });
 let pend=null;
+$('#fitf').addEventListener('change',ev=>{const f=[...ev.target.files];if(f.length)readFits(f)});
 $('#pf').addEventListener('change',async ev=>{
   const file=ev.target.files[0],n=pend;if(!file||!n)return;
   toast('Enregistrement de la photo…');
@@ -911,13 +1142,13 @@ async function shrink(file){
   }finally{URL.revokeObjectURL(url)}
 }
 function exportData(){
-  const txt=JSON.stringify({app:'muscu-maison',version:1,date:today(),sessions:S.sessions,settings:S.settings,photos:PH,gifs:PHG});
-  const name='muscu-sauvegarde-'+today()+'.txt';
+  const txt=JSON.stringify({app:'muscu-maison',version:1,date:today(),sessions:S.sessions,rides:S.rides,settings:S.settings,photos:PH,gifs:PHG});
+  const name='fonte-sentiers-sauvegarde-'+today()+'.txt';
   const dl=()=>{try{const b=new Blob([txt],{type:'application/octet-stream'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);toast('Sauvegarde téléchargée (dossier Téléchargements)')}catch(e){toast('Export impossible : '+e.message)}};
   try{
     const f=new File([txt],name,{type:'text/plain'});
     if(navigator.canShare&&navigator.canShare({files:[f]})){
-      navigator.share({files:[f],title:'Sauvegarde muscu'}).then(()=>toast('Sauvegarde envoyée')).catch(e=>{if(e&&e.name==='AbortError')return;dl()});
+      navigator.share({files:[f],title:'Sauvegarde Fonte & Sentiers'}).then(()=>toast('Sauvegarde envoyée')).catch(e=>{if(e&&e.name==='AbortError')return;dl()});
       return;
     }
   }catch(e){}
@@ -933,7 +1164,9 @@ async function importData(file){
   try{
     const j=JSON.parse(await file.text());
     if(!j||!Array.isArray(j.sessions))throw new Error('fichier non reconnu');
-    ask('Importer '+j.sessions.length+' séance(s) ? Elles s\'ajoutent à celles du téléphone.',()=>{
+    const vh=new Set(S.rides.map(r=>r.id)),nr=(Array.isArray(j.rides)?j.rides:[]).map(cleanRide).filter(r=>r&&!vh.has(r.id));
+    ask('Importer '+plur(j.sessions.length,'séance')+' et '+plur(nr.length,'nouvelle sortie','nouvelles sorties')+' ? Elles s\'ajoutent à celles du téléphone.',()=>{
+      S.rides.push(...nr);sortRides();
       const have=new Set(S.sessions.map(s=>s.id));
       for(const s of j.sessions)if(s&&s.id&&!have.has(s.id)&&Array.isArray(s.entries))S.sessions.push(s);
       S.sessions.sort((a,b)=>b.ts-a.ts);
@@ -974,8 +1207,13 @@ function finish(){
   relWake();toast(prs.length?'Record battu : '+prs.join(', '):'Séance enregistrée');sel=null;view='hist';calD=d.date;calM=d.date.slice(0,7);render();scrollTo(0,0);
 }
 
-loadLocal();loadPH();render();gifLoad();
+loadLocal();loadPH();if(S.draft)view='seance';render();gifLoad();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+/* fichiers reçus par « Partager » : rangés par sw.js dans un cache à part */
+(async()=>{if(!/[?&]partage/.test(location.search)||!('caches' in window))return;
+  history.replaceState(null,'','./');
+  try{const c=await caches.open('partage'),f=[];for(const k of await c.keys()){const r=await c.match(k);f.push(new File([await r.blob()],decodeURIComponent(new URL(k.url).pathname.split('/').pop())));await c.delete(k)}
+    if(f.length)readFits(f);else toast('Aucun fichier reçu')}catch(e){toast('Partage illisible : ajoute le fichier depuis l\'onglet VTT')}})();
 
 }
 </script>
