@@ -830,11 +830,13 @@ function cleanRide(r){
 }
 
 /* ---------- sorties vélo : écrans ---------- */
-let map=null,mdot=null,mgeo=null,rid=null,rpos=60,vm=0,found=null;
+let map=null,mdot=null,mgeo=null,rid=null,rpos=60,vm=0,yr='',found=null;
 const fr=(x,n=0)=>(+x||0).toLocaleString('fr-FR',{minimumFractionDigits:n,maximumFractionDigits:n});
 const hm=s=>fmtDur(s*1000),hh=h=>h?h.replace(/^0/,'').replace(':',' h '):'';
-const longD=s=>{const t=pd(s).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});return t[0].toUpperCase()+t.slice(1)};
-const midD=s=>{const t=fdate(s);return t[0].toUpperCase()+t.slice(1)};
+/* l'année n'est écrite que pour les années passées */
+const yOf=s=>s.slice(0,4),oldY=s=>yOf(s)===yOf(today())?'':' '+yOf(s);
+const longD=s=>{const t=pd(s).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})+oldY(s);return t[0].toUpperCase()+t.slice(1)};
+const midD=s=>{const t=fdate(s)+oldY(s);return t[0].toUpperCase()+t.slice(1)};
 const vLab=L=>L.every(r=>r.type==='Route')?'Route':'VTT';
 const shortD=s=>pd(s).getDate()+'/'+(pd(s).getMonth()+1);
 const addD=(s,n)=>{const d=pd(s);d.setDate(d.getDate()+n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
@@ -876,22 +878,25 @@ function vHome(){
 /* durée d'une séance en secondes ; au-delà de 4 h, c'est une séance oubliée ouverte : on l'ignore */
 const mus=s=>s.dur>0&&s.dur<=144e5?s.dur/1000:0;
 
+/* filtre par année, commun aux sorties et aux progrès ; affiché dès qu'une sortie date d'une autre année */
+const yearRides=()=>{if(yr&&!S.rides.some(r=>yOf(r.date)===yr))yr='';return yr?S.rides.filter(r=>yOf(r.date)===yr):S.rides};
+const years=()=>{const Y=[...new Set(S.rides.map(r=>yOf(r.date)))].sort().reverse();return Y.length>1||Y[0]&&Y[0]!==yOf(today())?`<div class="chips" role="group" aria-label="Année">${['',...Y].map(y=>`<button data-yr="${y}" aria-pressed="${y===yr}">${y||'Toutes'}</button>`).join('')}</div>`:''};
 function vRides(){
   let h=seg([['vtt','Sorties'],['vprog','Progrès']],'vtt');
   if(!S.rides.length)return h+`<p class="empty">Aucune sortie pour l'instant.<br>Exporte une sortie depuis l'application de ton compteur, puis ajoute le fichier FIT ici.</p>${addRides}`;
-  const R=S.rides,sum=k=>R.reduce((t,r)=>t+(r[k]||0),0);
-  return h+`<p class="tot"><b>${fr(sum('km'))} km</b><span>en ${plur(R.length,'sortie')} depuis le ${pd(R[R.length-1].date).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:R[R.length-1].date.slice(0,4)===today().slice(0,4)?undefined:'numeric'})}</span></p>
+  const R=yearRides(),sum=k=>R.reduce((t,r)=>t+(r[k]||0),0);
+  return h+years()+`<p class="tot"><b>${fr(sum('km'))} km</b><span>${yr?'':'en '}${plur(R.length,'sortie')} ${yr?'en '+yr:'depuis le '+pd(R[R.length-1].date).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:R[R.length-1].date.slice(0,4)===today().slice(0,4)?undefined:'numeric'})}</span></p>
   <p class="facts big2"><span><b>${hm(sum('mov'))}</b> de selle</span><span><b>${fr(sum('up'))}</b> m D+</span></p>${addRides}<div class="rl">${R.map(rideCard).join('')}</div>`;
 }
 const MES=[['Distance','km',r=>r.km,1],['Vitesse','km/h',r=>r.avg,1],['Montée','m',r=>r.up,0],['Durée','',r=>r.mov,0]];
 function vRideProg(){
   let h=seg([['vtt','Sorties'],['vprog','Progrès']],'vprog');
   if(!S.rides.length)return h+'<p class="empty">Ajoute une première sortie pour voir tes progrès.</p>'+addRides;
-  const[t,u,f,n]=MES[vm],all=[...S.rides].reverse().filter(r=>f(r)!==null),L=all.slice(-10),mx=Math.max(...L.map(f),1),show=x=>vm===3?hm(x):fr(x,n);
-  h+=`<div class="chips">${MES.map((m,i)=>`<button data-mes="${i}" aria-pressed="${i===vm}">${m[0]}</button>`).join('')}</div>`;
+  const[t,u,f,n]=MES[vm],Y=yearRides(),all=[...Y].reverse().filter(r=>f(r)!==null),L=all.slice(-10),mx=Math.max(...L.map(f),1),show=x=>vm===3?hm(x):fr(x,n);
+  h+=years()+`<div class="chips">${MES.map((m,i)=>`<button data-mes="${i}" aria-pressed="${i===vm}">${m[0]}</button>`).join('')}</div>`;
   if(L.length)h+=`<section class="box"><h2>${t} par sortie</h2><p class="muted">En moyenne ${show(all.reduce((a,r)=>a+f(r),0)/all.length)} ${u}${all.length>10?' · 10 dernières sorties affichées':''}</p><div class="stk tall">${L.map(r=>`<div><span>${vm===3?show(f(r)).replace(/ /g,'').replace('min',"'"):show(f(r))}</span><i class="v" style="height:${f(r)/mx*138}px"></i></div>`).join('')}</div><div class="stl">${L.map(r=>`<span>${shortD(r.date)}</span>`).join('')}</div></section>`;
-  const best=k=>S.rides.reduce((a,r)=>(r[k]??-1)>(a[k]??-1)?r:a);
-  h+=`<section class="box"><h2>Tes records</h2>${[['Plus longue sortie','km',r=>fr(r.km,1)+' km'],['Meilleure moyenne','avg',r=>fr(r.avg,1)+' km/h'],['Vitesse maximum','max',r=>fr(r.max,1)+' km/h'],['Plus de montée','up',r=>fr(r.up)+' m']].map(([l,k,g])=>{const r=best(k);return r[k]===null?'':`<button class="rec" data-ride="${r.id}"><span>${l}<small>${pd(r.date).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'})}</small></span><b>${g(r)}</b></button>`}).join('')}</section>`;
+  const best=k=>Y.reduce((a,r)=>(r[k]??-1)>(a[k]??-1)?r:a);
+  h+=`<section class="box"><h2>Tes records${yr?' en '+yr:''}</h2>${[['Plus longue sortie','km',r=>fr(r.km,1)+' km'],['Meilleure moyenne','avg',r=>fr(r.avg,1)+' km/h'],['Vitesse maximum','max',r=>fr(r.max,1)+' km/h'],['Plus de montée','up',r=>fr(r.up)+' m']].map(([l,k,g])=>{const r=best(k);return r[k]===null?'':`<button class="rec" data-ride="${r.id}"><span>${l}<small>${pd(r.date).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'})}</small></span><b>${g(r)}</b></button>`}).join('')}</section>`;
   return h;
 }
 function vRide(){
@@ -954,7 +959,7 @@ async function readFits(files){
 function saveRides(){
   const add=found.n.filter(x=>x.on).map(x=>({...x.r,type:found.type}));
   S.rides.push(...add);sortRides();saveLocal();for(const r of add)put(r.id,r);
-  found=null;view='vtt';render();scrollTo(0,0);toast(plur(add.length,'sortie ajoutée','sorties ajoutées'));
+  found=null;yr='';view='vtt';render();scrollTo(0,0);toast(plur(add.length,'sortie ajoutée','sorties ajoutées'));
 }
 
 /* ---------- vues ---------- */
@@ -1106,6 +1111,7 @@ M.addEventListener('click',ev=>{
   const t=ev.target.closest('button');if(!t)return;
   if(t.dataset.go){view=t.dataset.go;render();scrollTo(0,0);return}
   if(t.dataset.ride){rid=t.dataset.ride;rpos=60;view='sortie';render();scrollTo(0,0);return}
+  if(t.dataset.yr!==undefined){yr=t.dataset.yr;const y=scrollY;render();scrollTo(0,y);return}
   if(t.dataset.mes){vm=+t.dataset.mes;const y=scrollY;render();scrollTo(0,y);return}
   if(t.id==='fitb'){$('#fitf').value='';$('#fitf').click();return}
   if(t.id==='fitok'){saveRides();return}
